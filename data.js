@@ -216,14 +216,14 @@ window.PORTFOLIO = {
       date: "28 February 2027",
       pass: "Continue with PPO: real trials in March and April, PPO vs tripod.",
       fail: "Switch to neuroevolution: evolve the same network with the same reward in March, then trials in April.",
-      neither: "If neither transfers by 31 March, compare all controllers in simulation plus the real tripod data. The sim-to-real gap becomes a central finding."
+      neither: "Compare all the controllers in simulation, plus the real tripod data. The sim-to-real gap becomes a central finding."
     },
     questionHistory: [
-      { title: "Drone swarm", note: "Emergent behaviour with up to 7 small indoor drones. Set aside: too complex and a risk of overlapping A-level content.", dropped: true },
+      { title: "Drone swarm", note: "Emergent behaviour with up to 7 small indoor drones. Too complex, and it risked overlapping with A-level content.", dropped: true },
       { title: "Teacher feedback", note: "The early pitches had no clear question, measurement or interesting outcome." },
       { title: "A small legged robot", note: "Inspired by the MIT Cheetah. A hexapod was chosen." },
-      { title: "How many disabled legs before it stops walking straight?", note: "Dropped: no clear purpose.", dropped: true },
-      { title: "Leg proportions (tibia/femur ratio)", note: "Dropped, even after designing five leg-ratio parts for it.", dropped: true },
+      { title: "How many disabled legs before it stops walking straight?", note: "No clear purpose.", dropped: true },
+      { title: "Leg proportions (tibia/femur ratio)", note: "Even after I'd designed five leg-ratio parts for it.", dropped: true },
       { title: "Evolutionary algorithm vs tripod gait", note: "A neural-network approach was suggested as a much stronger idea." },
       { title: "Reinforcement learning vs tripod gait", note: "Final question, with neuroevolution kept as the fallback.", current: true }
     ],

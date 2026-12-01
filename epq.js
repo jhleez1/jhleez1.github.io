@@ -32,110 +32,110 @@ window.PF_EPQ = (() => {
     const fmt = (d) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
     const totalWords = E.words.reduce((a, w) => a + w[1], 0);
 
+    const next = (g) => (g === nextGate ? ' <span class="doc-next">next</span>' : "");
+    const SECTIONS = [["question", "The question"], ["plan", "Plan and deadlines"], ["gaits", "How a hexapod walks"], ["leg", "The leg"], ["method", "Method"], ["energy", "Measuring energy"], ["hardware", "Hardware, time and words"], ["evolution", "How the question changed"], ["reading", "Reading"], ["results", "Results"]];
+    const head = (id) => { const i = SECTIONS.findIndex((s) => s[0] === id); return `<h2><span class="doc-n">${i + 1}</span>${SECTIONS[i][1]}</h2>`; };
+
     root.innerHTML = `
-      <nav class="toc" aria-label="On this page">
-        ${[["question", "Question"], ["gates", "Progress"], ["gaits", "Gaits"], ["leg", "The leg"], ["method", "Method"], ["energy", "Energy"], ["hardware", "Hardware"], ["evolution", "How it evolved"], ["reading", "Reading"], ["results", "Results"]].map(([id, l]) => `<a class="chip" href="#${id}">${l}</a>`).join("")}
+      <div class="epq-doc">
+      <p class="doc-status">Last updated ${esc(E.asOf)}. Right now I'm on: ${esc(E.stage.toLowerCase())}. Hand-in is ${esc(E.handIn)}.</p>
+
+      <nav class="doc-contents" aria-label="Contents">
+        <p>Contents</p>
+        <ol>${SECTIONS.map(([id, l]) => `<li><a href="#${id}">${l}</a></li>`).join("")}</ol>
       </nav>
 
-      <section class="epq-block" id="question">
-        <div class="q-card spot">
-          <div class="q-top"><span class="pill-status"><i></i>${esc(E.stage)} · ${esc(E.asOf)}</span><span class="mono muted">Hand-in ${esc(E.handIn)}</span></div>
-          <p class="eyebrow">Research question</p>
-          <blockquote class="q-text">“${esc(E.question)}”</blockquote>
-          <p class="q-sub">${esc(E.format)}</p>
-        </div>
-        <div class="var-grid">
-          ${E.variables.map((v) => `<article class="var-card spot"><p class="eyebrow">${esc(v.kind)} variable</p><h3>${esc(v.what)}</h3><p>${esc(v.detail)}</p></article>`).join("")}
-        </div>
+      <section class="doc-sec" id="question">
+        ${head("question")}
+        <blockquote class="doc-q">${esc(E.question)}</blockquote>
+        <p>It's a research investigation, so what gets marked is a report of about 5,000 words and a presentation. The robot is how I run the experiment. It isn't the product being assessed.</p>
+        <ul class="doc-list">${E.variables.map((v) => `<li><b>${esc(v.kind)} variable: ${esc(v.what.toLowerCase())}.</b> ${esc(v.detail)}</li>`).join("")}</ul>
       </section>
 
-      <section class="epq-block" id="gates">
-        <header class="sec-head row"><div><p class="eyebrow">Project plan</p><h2>Decision gates</h2></div>
-          <p class="sec-sub">Each gate has a pass test written before the work starts, so the goalposts can't move later. ${nextGate ? `Next up: <b>${esc(nextGate.id)} ${esc(nextGate.name)}</b>, ${fmt(nextGate.d)}.` : ""}</p></header>
-        <div class="gate-track">
-          <div class="gate-line"><i style="width:${pos(today)}%"></i>
-            ${gates.map((g) => `<span class="gl-dot${g === nextGate ? " next" : ""}${g.id === "G4" ? " key" : ""}" style="left:${pos(g.d)}%" title="${esc(g.id)} ${esc(g.name)}"><em>${esc(g.id)}</em></span>`).join("")}
-            <span class="gate-today" style="left:${pos(today)}%"><b>Today</b></span>
+      <section class="doc-sec" id="plan">
+        ${head("plan")}
+        <p>I split the project into ${gates.length} checkpoints, which I call gates. For each one I wrote down what "done" means before starting the work.</p>
+        <figure class="doc-fig">
+          <div class="gate-track">
+            <div class="gate-line"><i style="width:${pos(today)}%"></i>
+              ${gates.map((g) => `<span class="gl-dot${g === nextGate ? " next" : ""}" style="left:${pos(g.d)}%" title="${esc(g.id)} ${esc(g.name)}"><em>${esc(g.id)}</em></span>`).join("")}
+              <span class="gate-today" style="left:${pos(today)}%"><b>today</b></span>
+            </div>
+            <div class="gl-months">${Array.from({ length: 9 }, (_, i) => new Date(2026, 9 + i, 1)).map((m) => `<span style="left:${pos(m)}%">${m.toLocaleDateString("en-GB", { month: "short" })}</span>`).join("")}</div>
           </div>
-          <div class="gl-months">${Array.from({ length: 9 }, (_, i) => new Date(2026, 9 + i, 1)).map((m) => `<span style="left:${pos(m)}%">${m.toLocaleDateString("en-GB", { month: "short" })}</span>`).join("")}</div>
-        </div>
-        <ol class="gate-cards">
-          ${gates.map((g) => `<li class="gate-card${g === nextGate ? " next" : ""}${g.id === "G4" ? " key" : ""}">
-            <div class="gc-top"><span class="gc-id mono">${esc(g.id)}</span><span class="mono muted">${fmt(g.d)}</span>${g === nextGate ? '<span class="gc-next">Next</span>' : ""}</div>
-            <b>${esc(g.name)}</b><small>${esc(g.test)}</small></li>`).join("")}
-        </ol>
-        <div class="checkpoint">
-          <div class="cp-q spot"><p class="eyebrow">The big checkpoint · ${esc(E.checkpoint.date)}</p><h3>Does the learned controller walk, and does it work on the real robot?</h3><p class="muted">${esc(gates.find((g) => g.id === "G4")?.test || "")}</p></div>
-          <div class="cp-branches">
-            <article class="cp pass"><span class="mono">PASS</span><p>${esc(E.checkpoint.pass)}</p></article>
-            <article class="cp fail"><span class="mono">FAIL</span><p>${esc(E.checkpoint.fail)}</p></article>
-            <article class="cp neither"><span class="mono">NEITHER TRANSFERS</span><p>${esc(E.checkpoint.neither)}</p></article>
-          </div>
-          <p class="muted small">Every branch ends in a valid comparison, so there's a result whichever way it goes.</p>
-        </div>
+          <figcaption>Figure 1. The gates from October 2026 to June 2027.</figcaption>
+        </figure>
+        <table class="doc-table">
+          <thead><tr><th>Gate</th><th>Done when</th></tr></thead>
+          <tbody>${gates.map((g) => `<tr${g === nextGate ? ' class="is-next"' : ""}><td class="gate-cell"><b>${esc(g.id)} ${esc(g.name)}</b>${next(g)}<small>${fmt(g.d)}</small></td><td>${esc(g.test)}</td></tr>`).join("")}</tbody>
+        </table>
+        <p>The big decision is G4 on ${esc(E.checkpoint.date)}: does the learned controller actually walk, in the simulation and on the real robot?</p>
+        <ul class="doc-list">
+          <li><b>If it does:</b> ${esc(E.checkpoint.pass)}</li>
+          <li><b>If it doesn't:</b> ${esc(E.checkpoint.fail)}</li>
+          <li><b>If neither works on the real robot by 31 March:</b> ${esc(E.checkpoint.neither)}</li>
+        </ul>
       </section>
 
-      <section class="epq-block" id="gaits">
-        <header class="sec-head row"><div><p class="eyebrow">Background · interactive</p><h2>How a hexapod walks</h2></div>
-          <p class="sec-sub">The tripod gait is the baseline the learned controller has to beat: three legs on the ground while the other three swing forward, then swap. Compare it with two other classic insect gaits.</p></header>
-        <div class="panel gait-panel">
+      <section class="doc-sec" id="gaits">
+        ${head("gaits")}
+        <p>The tripod gait is my baseline. Three legs stay on the ground (front and back on one side, the middle one on the other) while the other three swing forward, then they swap. Ripple and wave gaits keep more feet down at once, which makes them steadier but slower.</p>
+        <figure class="doc-fig">
           <div class="gait-controls">
             <div class="seg" role="tablist" aria-label="Gait">
               <button class="seg-btn is-on" data-gait="tripod">Tripod</button><button class="seg-btn" data-gait="ripple">Ripple</button><button class="seg-btn" data-gait="wave">Wave</button>
             </div>
-            <div class="gait-readout mono"><span>Legs on the ground <b id="gStance">3</b></span><span>Duty factor <b id="gDuty">0.50</b></span><span>Relative speed <b id="gSpeed">1.00×</b></span></div>
+            <div class="gait-readout"><span>feet down: <b id="gStance">3</b></span><span>duty factor: <b id="gDuty">0.50</b></span><span>speed vs tripod: <b id="gSpeed">1.00×</b></span></div>
           </div>
           <div class="gait-grid">
             <canvas id="gaitTop" width="360" height="360" aria-label="Top view of a hexapod walking"></canvas>
-            <div class="gait-diagram"><canvas id="gaitDiag" width="560" height="260" aria-label="Gait diagram: which legs are on the ground over time"></canvas>
-              <p class="muted small">Gait diagram: a filled bar means that foot is on the ground. Illustration of standard gaits, not experimental data.</p></div>
+            <canvas id="gaitDiag" width="560" height="260" aria-label="Gait diagram: which legs are on the ground over time"></canvas>
           </div>
+          <figcaption>Figure 2. Top view and gait diagram. A filled bar means that foot is on the ground. These are the standard gaits from the literature, not my data.</figcaption>
+        </figure>
+      </section>
+
+      <section class="doc-sec" id="leg">
+        ${head("leg")}
+        <p>I designed the leg in code instead of CAD software: ${esc(E.leg.designedIn)}. It took four versions:</p>
+        <ul class="doc-list">${E.leg.history.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>
+        <p>Printing: ${esc(E.leg.print)}</p>
+        <p>The model below uses the real lengths and the joint limits I checked for collisions. The simulation uses the same numbers.</p>
+        <figure class="doc-fig">
+          <div class="leg-panel">
+            <div class="leg-view"><canvas id="legCv" width="560" height="380" aria-label="Side view of the hexapod leg with adjustable joints"></canvas></div>
+            <div class="leg-side">
+              <div class="slider"><label for="jHip">Hip (yaw)</label><input type="range" id="jHip" min="-40" max="40" value="0"><output id="oHip"></output></div>
+              <div class="slider"><label for="jThigh">Thigh</label><input type="range" id="jThigh" min="-40" max="80" value="0"><output id="oThigh"></output></div>
+              <div class="slider"><label for="jKnee">Knee (relative to thigh)</label><input type="range" id="jKnee" min="-110" max="-20" value="-95"><output id="oKnee"></output></div>
+              <div class="demo-btns"><button class="btn tonal sm" data-pose="stand">Standing</button><button class="btn tonal sm" data-pose="lift">Lift</button><button class="btn tonal sm" data-pose="reach">Reach</button><button class="btn ghost sm" data-pose="anim">Step cycle</button></div>
+              <dl class="leg-read">
+                <div><dt>Foot reach</dt><dd id="rReach">-</dd></div><div><dt>Foot height</dt><dd id="rHeight">-</dd></div>
+                <div><dt>Thigh to knee</dt><dd>62 mm</dd></div><div><dt>Knee to foot</dt><dd>97.7 mm</dd></div>
+              </dl>
+            </div>
+          </div>
+          <figcaption>Figure 3. Side view of leg v4. Grid squares are 20 mm. Drag the sliders or pick a pose.</figcaption>
+        </figure>
+      </section>
+
+      <section class="doc-sec" id="method">
+        ${head("method")}
+        <ol class="doc-list">${E.method.map((m) => `<li><b>${esc(m.step)}.</b> ${esc(m.text)}</li>`).join("")}</ol>
+        <p><b>On AI:</b> ${esc(E.integrity)}</p>
+      </section>
+
+      <section class="doc-sec" id="energy">
+        ${head("energy")}
+        <p>An INA219 sensor sits between the battery and the servos and reads the voltage and current many times a second. Adding up power × time gives the energy used, and dividing by the distance gives energy per metre. I'll also work out the cost of transport, which divides by the robot's weight too, so the result can be compared with animals and other robots.</p>
+        <div class="doc-maths">
+          <div><span>energy</span>E ≈ Σ V<sub>k</sub> · I<sub>k</sub> · Δt</div>
+          <div><span>energy per metre</span>J/m = E ÷ d</div>
+          <div><span>cost of transport</span>CoT = E ÷ (m · g · d)</div>
         </div>
-      </section>
-
-      <section class="epq-block" id="leg">
-        <header class="sec-head row"><div><p class="eyebrow">Design · interactive</p><h2>The prototype leg (v4)</h2></div>
-          <p class="sec-sub">These are the real dimensions and collision-checked joint limits from Jihan's CAD. The same numbers go into the MuJoCo simulation. Move the joints to see where the foot ends up.</p></header>
-        <div class="panel leg-panel">
-          <div class="leg-view"><canvas id="legCv" width="560" height="380" aria-label="Side view of the hexapod leg with adjustable joints"></canvas></div>
-          <div class="leg-side">
-            <div class="slider"><label for="jHip">Hip (yaw)</label><input type="range" id="jHip" min="-40" max="40" value="0"><output id="oHip"></output></div>
-            <div class="slider"><label for="jThigh">Thigh</label><input type="range" id="jThigh" min="-40" max="80" value="0"><output id="oThigh"></output></div>
-            <div class="slider"><label for="jKnee">Knee (relative to thigh)</label><input type="range" id="jKnee" min="-110" max="-20" value="-95"><output id="oKnee"></output></div>
-            <div class="demo-btns"><button class="btn tonal sm" data-pose="stand">Standing</button><button class="btn tonal sm" data-pose="lift">Lift</button><button class="btn tonal sm" data-pose="reach">Reach</button><button class="btn ghost sm" data-pose="anim">Step cycle</button></div>
-            <dl class="leg-read">
-              <div><dt>Foot reach</dt><dd id="rReach">-</dd></div><div><dt>Foot height</dt><dd id="rHeight">-</dd></div>
-              <div><dt>Thigh → knee</dt><dd>62 mm</dd></div><div><dt>Knee → foot</dt><dd>97.7 mm</dd></div>
-            </dl>
-          </div>
-          <div class="leg-notes">
-            <div><p class="eyebrow">Designed in code</p><p>${esc(E.leg.designedIn)}.</p></div>
-            <div><p class="eyebrow">Version history</p><ol class="vlist">${E.leg.history.map((h) => `<li>${esc(h)}</li>`).join("")}</ol></div>
-            <div><p class="eyebrow">Printing</p><p>${esc(E.leg.print)}</p></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="epq-block" id="method">
-        <header class="sec-head"><p class="eyebrow">Method</p><h2>From simulation to a real robot</h2></header>
-        <ol class="pipeline">
-          ${E.method.map((m, i) => `<li class="pipe spot"><span class="pipe-n mono">${i + 1}</span><h3>${esc(m.step)}</h3><p>${esc(m.text)}</p></li>`).join("")}
-        </ol>
-        <div class="integrity">${ico("check")}<p>${esc(E.integrity)}</p></div>
-      </section>
-
-      <section class="epq-block" id="energy">
-        <header class="sec-head row"><div><p class="eyebrow">Measurement</p><h2>Energy per metre</h2></div>
-          <p class="sec-sub">The INA219 samples the servos' voltage and current many times a second. Adding up power × time gives the energy; dividing by distance gives the result. Cost of transport also accounts for the robot's weight, so it can be compared with animals and other robots.</p></header>
-        <div class="energy-grid">
-          <div class="formulas panel">
-            <div class="f"><span class="f-l">Energy</span><span class="f-m">E ≈ Σ V<sub>k</sub> · I<sub>k</sub> · Δt</span></div>
-            <div class="f"><span class="f-l">Energy per metre</span><span class="f-m">J/m = E ÷ d</span></div>
-            <div class="f"><span class="f-l">Cost of transport</span><span class="f-m">CoT = E ÷ (m · g · d)</span></div>
-            <p class="muted small">Fair test: same robot, surface, track and mass; controllers alternate A-B-A-B so battery drift affects both equally; every run logged, including failures.</p>
-          </div>
-          <form class="calc panel" id="eCalc">
-            <p class="eyebrow">Try the maths · example numbers, not results</p>
+        <p>To keep it a fair test I use the same robot, surface, track and mass every time. The two controllers take turns (A, B, A, B) so the battery running down affects both equally, and every run gets logged, including the failed ones.</p>
+        <figure class="doc-fig">
+          <form class="calc" id="eCalc">
             <div class="calc-in">
               <label>Average voltage <span><input type="number" step="0.1" min="0" id="cV" value="6.0"> V</span></label>
               <label>Average current <span><input type="number" step="0.1" min="0" id="cI" value="1.5"> A</span></label>
@@ -143,53 +143,45 @@ window.PF_EPQ = (() => {
               <label>Distance <span><input type="number" step="0.1" min="0.1" id="cD" value="2.0"> m</span></label>
               <label>Robot mass <span><input type="number" step="0.05" min="0.05" id="cM" value="0.9"> kg</span></label>
             </div>
-            <div class="calc-out">
-              <div><span>Energy</span><b id="oE">-</b></div><div class="hl"><span>Energy per metre</span><b id="oJm">-</b></div><div><span>Cost of transport</span><b id="oCot">-</b></div>
-            </div>
+            <p class="calc-line">Energy <b id="oE">-</b>, energy per metre <b id="oJm">-</b>, cost of transport <b id="oCot">-</b></p>
           </form>
-        </div>
+          <figcaption>Figure 4. The same sums with made-up numbers. These are not results.</figcaption>
+        </figure>
       </section>
 
-      <section class="epq-block" id="hardware">
-        <header class="sec-head row"><div><p class="eyebrow">Apparatus</p><h2>Hardware</h2></div>
-          <p class="sec-sub">Estimated cost ${esc(E.budget)}. Servo power always comes from its own supply, never from USB or the board.</p></header>
-        <div class="hw-grid">${E.hardware.map((h) => `<article class="hw spot"><h3>${esc(h.part)}</h3><p>${esc(h.role)}</p></article>`).join("")}</div>
-        <div class="plan-strip">
-          <div><b>${E.hours}</b><span>planned hours, about 5 a week</span></div>
-          <div><b>${E.gates.length}</b><span>decision gates</span></div>
-          <div><b>${E.sources.reduce((a, g) => a + g.items.length, 0)}</b><span>sources mapped to the method</span></div>
-          <div><b>${totalWords.toLocaleString("en-GB")}</b><span>word report</span></div>
-        </div>
-        <div class="words panel">
-          <p class="eyebrow">Report word budget</p>
-          <div class="word-bar">${E.words.map(([n, w], i) => `<i style="flex:${w};--k:${i}" title="${esc(n)}: ${w} words"></i>`).join("")}</div>
-          <ul class="word-legend">${E.words.map(([n, w], i) => `<li><i style="--k:${i}"></i>${esc(n)} <span>${w}</span></li>`).join("")}</ul>
-        </div>
+      <section class="doc-sec" id="hardware">
+        ${head("hardware")}
+        <table class="doc-table">
+          <thead><tr><th>Part</th><th>Why</th></tr></thead>
+          <tbody>${E.hardware.map((h) => `<tr><td class="nowrap"><b>${esc(h.part)}</b></td><td>${esc(h.role)}</td></tr>`).join("")}</tbody>
+        </table>
+        <p>Estimated cost: ${esc(E.budget.replace("≈ ", "about "))}. The servos always run off their own supply, never from USB or the ESP32 board.</p>
+        <p>I've planned about ${E.hours} hours, around 5 a week. The report is about ${totalWords.toLocaleString("en-GB")} words, split like this:</p>
+        <table class="doc-table doc-table--narrow">
+          <tbody>${E.words.map(([n, w]) => `<tr><td>${esc(n)}</td><td class="num">${w}</td></tr>`).join("")}</tbody>
+        </table>
       </section>
 
-      <section class="epq-block" id="evolution">
-        <header class="sec-head row"><div><p class="eyebrow">Amendments</p><h2>How the question evolved</h2></div>
-          <p class="sec-sub">Good research questions are rarely the first idea. Each change came from feedback or from asking whether the result would actually mean something.</p></header>
-        <ol class="qhist">${E.questionHistory.map((q, i) => `<li class="qh${q.dropped ? " dropped" : ""}${q.current ? " current" : ""}"><span class="qh-n mono">${i + 1}</span><div><h3>${esc(q.title)}</h3><p>${esc(q.note)}</p></div>${q.dropped ? '<span class="qh-tag">Dropped</span>' : q.current ? '<span class="qh-tag now">Current</span>' : ""}</li>`).join("")}</ol>
+      <section class="doc-sec" id="evolution">
+        ${head("evolution")}
+        <p>It took a few attempts to get to a question worth answering:</p>
+        <ol class="doc-list doc-history">${E.questionHistory.map((q) => `<li${q.dropped ? ' class="dropped"' : ""}><b>${esc(q.title)}</b>${q.dropped ? " (dropped)" : q.current ? " (this one)" : ""}. ${esc(q.note)}</li>`).join("")}</ol>
       </section>
 
-      <section class="epq-block" id="reading">
-        <header class="sec-head"><p class="eyebrow">Literature</p><h2>Reading list</h2></header>
-        <div class="src-grid">${E.sources.map((g) => `<article class="src-card"><h3>${esc(g.group)}</h3><ul>${g.items.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></article>`).join("")}</div>
+      <section class="doc-sec" id="reading">
+        ${head("reading")}
+        ${E.sources.map((g) => `<h3>${esc(g.group)}</h3><ul class="doc-list doc-refs">${g.items.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>`).join("")}
       </section>
 
-      <section class="epq-block" id="results">
-        <header class="sec-head"><p class="eyebrow">Results</p><h2>Results</h2></header>
-        <div class="results-empty panel">
-          <div class="re-icon">${icon("hexapod")}</div>
-          <div>
-            <h3>No trials yet</h3>
-            <p class="muted">Real-robot trials of both controllers are planned for March and April 2027. This section will show energy per metre for the tripod gait and the learned controller, with spread, confidence intervals and the sim-to-real gap.</p>
-            <table class="res-table"><thead><tr><th>Controller</th><th>Trials</th><th>Mean J/m</th><th>Spread</th><th>Mean CoT</th></tr></thead>
-              <tbody><tr><td>Tripod gait</td><td>-</td><td>-</td><td>-</td><td>-</td></tr><tr><td>RL (PPO)</td><td>-</td><td>-</td><td>-</td><td>-</td></tr></tbody></table>
-          </div>
-        </div>
-      </section>`;
+      <section class="doc-sec" id="results">
+        ${head("results")}
+        <p>Nothing yet. The real-robot trials are planned for March and April 2027. When they're done, this is where the energy per metre for both controllers goes, with the spread, confidence intervals and how far the simulation was off.</p>
+        <table class="doc-table">
+          <thead><tr><th>Controller</th><th>Trials</th><th>Mean J/m</th><th>Spread</th><th>Mean CoT</th></tr></thead>
+          <tbody><tr><td>Tripod gait</td><td>-</td><td>-</td><td>-</td><td>-</td></tr><tr><td>RL (PPO)</td><td>-</td><td>-</td><td>-</td><td>-</td></tr></tbody>
+        </table>
+      </section>
+      </div>`;
 
     /* --------------------------------------------------------- gait view */
     const GAITS = {
