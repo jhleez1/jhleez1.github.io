@@ -31,7 +31,8 @@ The side rail, status island, command palette, terminal and theme studio are add
 ## Keeping it honest
 
 - **EPQ:** the content comes from the Obsidian vault and contains plans only. When trials happen, add the results to `data.js` (the Results section currently says "No trials yet").
-- **Projects marked IDEA** in `data.js` are not on GitHub yet. Build them, or delete them.
+- **Only list projects that exist.** Don't add ideas as projects.
+- **Write-ups marked `draft: true`** in `data.js` were drafted from the facts on the site. Rewrite them in your own words, then delete `draft: true` (the popup shows a "Draft" note until you do).
 - **GitHub stats** load live. Run `node update-github.js` now and then to refresh the backup.
 
 ## Shortcuts

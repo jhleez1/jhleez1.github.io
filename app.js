@@ -260,9 +260,9 @@
       <p class="hero-title" role="heading" aria-level="2">${emph(D.headline)}</p>
       <p class="hero-bio">${esc(D.bio)}</p>
       <div class="cta-row">
-        <a class="btn primary" href="control.html">${ico("factory")}Try the live PLC demo</a>
+        <a class="btn primary" href="projects.html">${ico("grid")}Projects</a>
         <a class="btn tonal" href="epq.html">${ico("hexapod")}See my EPQ</a>
-        <a class="btn ghost" href="projects.html">${ico("grid")}Projects</a>
+        <a class="btn ghost" href="control.html">${ico("factory")}Try the live PLC demo</a>
       </div>
       <div class="facts">${(D.facts || []).map((f) => `<div class="fact"><b data-count="${f.value}" data-suffix="${esc(f.suffix || "")}" data-plain="${f.plain ? 1 : 0}">${f.value}${esc(f.suffix || "")}</b><span>${esc(f.label)}</span></div>`).join("")}</div>
       <p class="hint">Tip: press <kbd>Ctrl</kbd><kbd>K</kbd> for the command palette, or <kbd>\`</kbd> to open a terminal.</p>`;
@@ -302,7 +302,7 @@
         <div class="mini-belt" aria-hidden="true"><i class="r"></i><i class="g"></i><i class="b"></i><i class="r"></i><i class="b"></i></div>`),
       card("epq", "b-epq", `<p class="eyebrow">${esc(D.epq?.qualification || "EPQ")}</p><h3>Can a robot learn to walk more efficiently?</h3><p>${esc(D.epq?.oneLine || "")}</p>
         <svg class="mini-hex" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="60" rx="15" ry="26"/>${[[-1, 40], [-1, 60], [-1, 80], [1, 40], [1, 60], [1, 80]].map(([s, y], i) => `<g class="leg ${i % 2 === 0 ? "a" : "b"}"><line x1="${60 + s * 14}" y1="${y}" x2="${60 + s * 44}" y2="${y + (y - 60) * 0.5}"/><circle cx="${60 + s * 44}" cy="${y + (y - 60) * 0.5}" r="4"/></g>`).join("")}</svg>`),
-      card("projects", "b-projects", `<p class="eyebrow">${(D.projects || []).length} projects · 5 playable</p><h3>Projects</h3><ul class="mini-list">${feat}</ul>`),
+      card("projects", "b-projects", `<p class="eyebrow">${(D.projects || []).length} projects · ${(D.projects || []).filter((p) => p.demo).length} playable</p><h3>Projects</h3><ul class="mini-list">${feat}</ul>`),
       card("journey", "b-journey", `<p class="eyebrow">Since 2023</p><h3>Journey</h3><p>${esc(D.education?.school || "")} · work experience at ${esc(D.experience?.[0]?.company || "")}</p>`),
       card("github", "b-github", `<p class="eyebrow">Open source</p><h3>GitHub</h3><p>${S ? `${S.user.repos} public repos, from a PLC Sudoku solver to a space simulator.` : "Repositories and contributions."}</p>`),
       card("contact", "b-contact", `<p class="eyebrow">Say hello</p><h3>Contact</h3><p>${esc(D.availability?.text || "")}</p>`)
@@ -310,12 +310,11 @@
   }
 
   /* ---------------------------------------------------------------- skills */
-  const levelWord = (v) => (v >= 85 ? "Advanced" : v >= 65 ? "Confident" : v >= 45 ? "Comfortable" : "Learning");
+  const skillName = (s) => (typeof s === "string" ? s : s.name);
   if ($("#skillGrid")) $("#skillGrid").innerHTML = (D.skills || []).map((g) => `
     <article class="skill-card spot reveal">
       <h3>${ico(g.icon || "code")}${esc(g.group)}</h3>
-      ${g.items.map((s) => `<div class="skill"><div class="skill-top"><span>${esc(s.name)}</span><small>${levelWord(s.level)}</small></div>
-        <div class="meter" role="meter" aria-label="${esc(s.name)}" aria-valuenow="${s.level}" aria-valuemin="0" aria-valuemax="100"><i style="--v:${s.level}%"></i></div></div>`).join("")}
+      <ul class="skill-list">${g.items.map((s) => `<li>${esc(skillName(s))}</li>`).join("")}</ul>
     </article>`).join("");
 
   if ($("#nowGrid")) $("#nowGrid").innerHTML = NOW_ROWS.filter(([k]) => D.now?.[k]).map(([k, l, ic]) =>
@@ -393,6 +392,7 @@
   const cover = (p, big) => `<div class="cover" style="--ph:${p.ph};--ph2:${(p.ph + 70) % 360}">
       ${ico(CAT_ICONS[(p.category || "").toLowerCase()] || "spark")}<span class="cover-year">${esc(p.year)}</span>
       <span class="cover-mark"${big ? ' style="font-size:clamp(2.4rem,7vw,4.4rem)"' : ""}>${esc(p.title)}</span></div>`;
+  const WRITEUP = [["problem", "The problem"], ["approach", "Approach"], ["hardest", "Hardest part"], ["next", "Next step"]];
   const modal = $("#projModal");
   let demoCleanup = null;
   function openProject(i) {
@@ -404,8 +404,13 @@
       <div class="modal-body">
         <div><p class="eyebrow">${esc(p.category)} · ${esc(p.year)}</p><h3 id="pmTitle">${esc(p.title)}</h3></div>
         ${hasDemo ? `<div class="demo" id="demoBox"></div>` : ""}
+        ${p.status ? `<p class="proj-status">${ico("flask")}<span>${esc(p.status)}</span></p>` : ""}
         <p>${esc(p.details || p.summary)}</p>
         ${p.highlights?.length ? `<ul>${p.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
+        ${WRITEUP.some(([k]) => p[k]) ? `<section class="writeup" aria-label="Write-up">
+          ${p.draft ? `<p class="writeup-draft">Draft: rewrite in my own words before publishing.</p>` : ""}
+          <dl>${WRITEUP.filter(([k]) => p[k]).map(([k, l]) => `<div><dt>${l}</dt><dd>${esc(p[k])}</dd></div>`).join("")}</dl>
+        </section>` : ""}
         <div class="chips">${(p.stack || []).map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>
         <div class="cta-row">
           ${p.demo === "factory" ? `<a class="btn primary" href="control.html#start">${ico("factory")}Open the live demo</a>` : ""}
@@ -430,18 +435,27 @@
     $("#projFilters").innerHTML = cats.map((c) => `<button class="chip${c === "All" ? " is-on" : ""}" role="tab" aria-selected="${c === "All"}" data-cat="${esc(c)}">${c === "All" ? ico("check") : ""}${esc(c)}</button>`).join("");
     const renderProjects = () => {
       const q = $("#projSearch").value.trim().toLowerCase();
-      const list = projects.filter((p) => (curCat === "All" || p.category === curCat) && (!q || [p.title, p.summary, p.details, ...(p.stack || [])].join(" ").toLowerCase().includes(q)));
-      $("#projGrid").innerHTML = list.map((p) => `
-        <article class="proj spot reveal${p.featured && curCat === "All" && !q ? " featured" : ""}" tabindex="0" role="button" data-i="${p.i}" aria-label="Open ${esc(p.title)} details">
+      const list = projects.filter((p) => (curCat === "All" || p.category === curCat) && (!q || [p.title, p.summary, p.details, p.problem, p.approach, ...(p.stack || [])].join(" ").toLowerCase().includes(q)));
+      const feat = list.filter((p) => p.featured), rest = list.filter((p) => !p.featured);
+      const lead = curCat === "All" && !q ? feat[0] : null;
+      const cardHtml = (p) => `
+        <article class="proj spot reveal${p === lead ? " featured" : ""}" tabindex="0" role="button" data-i="${p.i}" aria-label="Open ${esc(p.title)} details">
           ${cover(p)}
           <div class="proj-body">
             <h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p>
             <div class="proj-foot">${(p.stack || []).slice(0, 3).map((t) => `<span class="tag">${esc(t)}</span>`).join("")}
               <span class="proj-flags">${p.demo ? `<span class="badge-demo">${icon("play")}${p.demo === "factory" ? "Live demo" : "Playable"}</span>` : ""}${p.links?.code ? `<span class="badge-src" title="Source on GitHub">${icon("github")}</span>` : ""}</span></div>
           </div>
-        </article>`).join("");
+        </article>`;
+      $("#projGrid").innerHTML = feat.map(cardHtml).join("");
+      $("#projGrid").hidden = !feat.length;
+      if ($("#projOther")) { $("#projOther").innerHTML = rest.map(cardHtml).join(""); $("#projOtherSec").hidden = !rest.length; }
       $("#projEmpty").hidden = list.length > 0;
     };
+    if ($("#projLead")) {
+      const nDemo = projects.filter((p) => p.demo).length;
+      $("#projLead").innerHTML = `Algorithms, tools, simulators and PLC programs. ${nDemo} of them have a playable demo: open a card to try it. My EPQ, a hexapod robot that learns to walk, has <a href="epq.html">its own page</a>.`;
+    }
     $("#projFilters").addEventListener("click", (e) => {
       const b = e.target.closest("[data-cat]"); if (!b) return;
       curCat = b.dataset.cat;
@@ -450,8 +464,10 @@
     });
     $("#projSearch").addEventListener("input", renderProjects);
     renderProjects();
-    $("#projGrid").addEventListener("click", (e) => { const c = e.target.closest(".proj"); if (c) openProject(+c.dataset.i); });
-    $("#projGrid").addEventListener("keydown", (e) => { const c = e.target.closest(".proj"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openProject(+c.dataset.i); } });
+    ["#projGrid", "#projOther"].filter((s) => $(s)).forEach((s) => {
+      $(s).addEventListener("click", (e) => { const c = e.target.closest(".proj"); if (c) openProject(+c.dataset.i); });
+      $(s).addEventListener("keydown", (e) => { const c = e.target.closest(".proj"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openProject(+c.dataset.i); } });
+    });
     const openFromHash = () => {
       const m = location.hash.match(/^#project-([a-z0-9-]+)$/); if (!m) return;
       const p = projects.find((x) => slug(x.title) === m[1]);
@@ -786,8 +802,12 @@
     ls: () => PAGES.map((p) => href(p.id)).join("  "),
     cd: (a) => CMDS.goto(a),
     goto: (a) => { const k = (a || "").toLowerCase().replace(/\.html$/, ""); const p = PAGES.find((x) => x.id === k || x.label.toLowerCase() === k || (k === "home" && x.id === "index")); if (!p) return `goto: pages are ${PAGES.map((x) => x.id).join(", ")}`; closeThen(() => goPage(p.id)); return `Opening ${p.label}…`; },
-    skills: () => (D.skills || []).map((g) => `<span class="acc2">${esc(g.group)}</span>\n` + g.items.map((s) => `  ${esc(s.name.padEnd(30))} ${"█".repeat(Math.round(s.level / 10))}<span class="dim">${"░".repeat(10 - Math.round(s.level / 10))}</span>`).join("\n")).join("\n"),
-    projects: () => projects.map((p, i) => `  <span class="acc">${i + 1}</span>  ${esc(p.title.padEnd(26))} <span class="dim">${esc(p.category)} · ${p.year}${p.demo ? " · demo" : ""}</span>`).join("\n") + `\n<span class="dim">Type "open 1" to see details.</span>`,
+    skills: () => (D.skills || []).map((g) => `<span class="acc2">${esc(g.group)}</span>\n` + g.items.map((s) => `  ${esc(skillName(s))}`).join("\n")).join("\n"),
+    projects: () => {
+      const row = (p) => `  <span class="acc">${p.i + 1}</span>  ${esc(p.title.padEnd(26))} <span class="dim">${esc(p.category)} · ${p.year}${p.demo ? " · demo" : ""}</span>`;
+      const feat = projects.filter((p) => p.featured), rest = projects.filter((p) => !p.featured);
+      return `<span class="acc2">Featured</span>\n${feat.map(row).join("\n")}` + (rest.length ? `\n<span class="acc2">Other projects</span>\n${rest.map(row).join("\n")}` : "") + `\n<span class="dim">Type "open 1" to see details.</span>`;
+    },
     open: (a) => { const n = parseInt(a, 10) - 1; const p = projects[n] ?? projects.find((x) => x.title.toLowerCase() === (a || "").toLowerCase()); if (!p) return `open: no project "${esc(a || "")}". Try "projects".`; closeThen(projectRun(p)); return `Opening ${esc(p.title)}…`; },
     epq: () => D.epq ? `<span class="acc">${esc(D.epq.qualification)}</span>\n  Q: ${esc(D.epq.question)}\n  Stage: ${esc(D.epq.stage)} (${esc(D.epq.asOf)}) · hand-in ${esc(D.epq.handIn)}\n<span class="dim">Type "goto epq" for the full page.</span>` : "No EPQ yet.",
     school: () => D.education ? `<span class="acc">${esc(D.education.school)}</span> <span class="dim">${esc(D.education.stage)}</span>\n` + D.education.subjects.map((s) => `  ${esc(s.name.padEnd(24))} <span class="dim">${esc(s.board)}</span>`).join("\n") : "",

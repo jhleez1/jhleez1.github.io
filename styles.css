@@ -1080,3 +1080,25 @@ a.now-row:hover { background: var(--surface-2); }
   .doc-table td.nowrap { white-space: normal; }
   .doc-maths span { display: block; width: auto; }
 }
+
+/* v6: plain skill lists, project write-ups, "Other projects" */
+.skill-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: .95rem; }
+.skill-list li { display: flex; gap: 10px; align-items: baseline; }
+.skill-list li::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 2px; background: var(--primary); transform: translateY(-2px); }
+.proj-status { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 12px 14px; border-radius: var(--r-md, 12px); background: var(--primary-soft); color: var(--on-primary-soft); font-size: .92rem; }
+.proj-status .ico { flex: none; width: 18px; height: 18px; margin-top: 2px; }
+.writeup { display: grid; gap: 12px; border-top: 1px solid var(--line); padding-top: 16px; }
+.writeup dl { margin: 0; display: grid; gap: 14px; }
+.writeup dt { font: 600 .74rem/1.4 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.writeup dd { margin: 0; }
+.writeup-draft { margin: 0; padding: 8px 12px; border: 1px dashed var(--accent); border-radius: 10px; font: 500 .8rem/1.5 var(--font-mono); color: var(--muted); }
+.proj-other { margin-top: 56px; display: grid; gap: 18px; }
+.proj-other[hidden] { display: none; }
+.proj-other-head { font-size: 1.3rem; }
+.proj-grid.other { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.proj-grid.other .cover { aspect-ratio: 21 / 9; }
+.proj-grid.other .cover-mark { font-size: clamp(1.3rem, 2vw, 1.7rem); }
+.proj-grid.other .proj-body h3 { font-size: 1rem; }
+.proj-grid.other .proj-body p { font-size: .88rem; }
+@media (max-width: 1000px) { .proj-grid.other { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .proj-grid.other { grid-template-columns: 1fr; } }
