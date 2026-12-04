@@ -494,12 +494,12 @@
   }
   if ($("#experience")) $("#experience").innerHTML = (D.experience || []).map((x) => `
     <article class="exp-card spot reveal">
-      <div class="exp-logo">${icon("factory")}</div>
+      <div class="exp-logo">${icon(x.icon || "factory")}</div>
       <div class="exp-main">
         <p class="eyebrow">${esc(x.role)} · ${esc(x.date)}</p>
         <h3>${esc(x.company)}</h3>
         <p class="muted">${ico("pin")}${esc(x.place)}</p>
-        <ul>${(x.points || []).map((pt) => `<li>${esc(pt)}</li>`).join("")}</ul>
+        ${x.points?.length ? `<ul>${x.points.map((pt) => `<li>${esc(pt)}</li>`).join("")}</ul>` : ""}
       </div>
     </article>`).join("");
   if ($("#timeline")) {

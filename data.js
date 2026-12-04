@@ -261,6 +261,14 @@ window.PORTFOLIO = {
   // ---- Experience (shown at the top of Journey) ------------------------------
   experience: [
     {
+      company: "Tonbridge School CanSat 2027 team",
+      role: "Programming consultant",
+      place: "Tonbridge School",
+      date: "2026–27",
+      icon: "code",
+      points: ["GPS programming", "3D printed and assembled the base station antenna handle"]
+    },
+    {
       company: "GIAutomation",
       role: "Work experience",
       place: "Daejeon, Korea",
@@ -273,6 +281,7 @@ window.PORTFOLIO = {
   // type: start | learn | github | work | project
   timeline: [
     { date: "2026", type: "learn", title: "Started my EPQ: a hexapod that learns to walk", place: "AQA EPQ", text: "Reinforcement learning vs the tripod gait, measured in energy per metre." },
+    { date: "2026", type: "work", title: "Programming consultant for the CanSat 2027 team", place: "Tonbridge School", text: "GPS programming, and a 3D-printed antenna handle for the base station." },
     { date: "2026", type: "project", title: "Built Lemma, an olympiad practice website", place: "Python · Django", text: "69 original problems for BIO, the Perse challenge, BMO and BPhO, with a sandboxed code judge." },
     { date: "2026", type: "project", title: "Space Sim and this portfolio", place: "JavaScript", text: "A solar system simulator with live orbits." },
     { date: "2025", type: "project", title: "Solved Sudoku on a PLC", place: "B&R · Structured Text", text: "Proved a controller built for factories can also solve puzzles." },
