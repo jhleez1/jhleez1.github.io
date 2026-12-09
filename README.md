@@ -7,13 +7,12 @@ A hand-built, multi-page portfolio. No frameworks, no build step: open `index.ht
 | Page | File |
 | --- | --- |
 | Home: intro, page directory, skills, now | `index.html` |
-| Control room: live PLC conveyor simulator | `control.html` |
 | Projects, with playable demos | `projects.html` |
 | Journey: school, work experience, timeline | `journey.html` |
 | GitHub: real repo and contribution stats | `github.html` |
 | Contact | `contact.html` |
 
-The top bar (drawing index, clock and status), the sheet border, command palette, terminal and theme studio are added to every page by `app.js`, so each page file only holds its own content.
+The header, command palette, terminal and theme studio are added to every page by `app.js`, so each page file only holds its own content.
 
 ## Other files
 
@@ -22,7 +21,6 @@ The top bar (drawing index, clock and status), the sheet border, command palette
 | `data.js` | **All the content**. Edit this one. |
 | `github-snapshot.js` | Saved copy of real GitHub stats, used when GitHub can't be reached. |
 | `update-github.js` | Refreshes the snapshot: `node update-github.js` |
-| `factory.js` | Control room simulator |
 | `demos.js` | Project demos |
 | `app.js` / `styles.css` | Shared frame, rendering and styles |
 
@@ -34,7 +32,7 @@ The top bar (drawing index, clock and status), the sheet border, command palette
 
 ## Shortcuts
 
-`Ctrl K` command palette · `` ` `` terminal (try `pages`, `projects`, `plc status`, `neofetch`) · `Alt 1`–`Alt 6` jump to a page · `/` search projects.
+`Ctrl K` command palette · `` ` `` terminal (try `pages`, `projects`, `neofetch`) · `Alt 1`–`Alt 5` jump to a page · `/` search projects.
 Project links: `projects.html#project-space-sim`.
 
 ## Put it online (free)

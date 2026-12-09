@@ -72,7 +72,6 @@
   /* ---------------------------------------------------------------- pages */
   const PAGES = [
     { id: "index", label: "Home", icon: "home", mob: true, blurb: "Who I am and what I do" },
-    { id: "control", label: "Control room", icon: "factory", mob: true, blurb: "Run a PLC-controlled sorting line" },
     { id: "projects", label: "Projects", icon: "grid", mob: true, blurb: "Things I've built, with playable demos" },
     { id: "journey", label: "Journey", icon: "route", mob: false, blurb: "School, work experience and milestones" },
     { id: "github", label: "GitHub", icon: "chart", mob: false, blurb: "Repositories and contributions" },
@@ -85,24 +84,10 @@
   document.body.insertAdjacentHTML("afterbegin", `
     <a class="skip" href="#main">Skip to content</a>
     <div class="progress" id="progress" aria-hidden="true"></div>
-    <div class="sheet" aria-hidden="true"><div class="zones top">${"12345678".split("").map((n) => `<i>${n}</i>`).join("")}</div><div class="zones left">${"ABCDEF".split("").map((n) => `<i>${n}</i>`).join("")}</div></div>
     <header class="topbar">
       <div class="topbar-inner">
-        <a class="brand" href="index.html" aria-label="Home"><span class="brand-mark">${esc((D.initials || D.name[0]).slice(0, 2))}</span><span class="brand-name">${esc(D.name)}</span></a>
-        <nav class="topnav" aria-label="Pages">${PAGES.map((p, i) => `<a class="topnav-link${p.id === PAGE ? " is-active" : ""}" href="${href(p.id)}"${p.id === PAGE ? ' aria-current="page"' : ""}><span class="ix">${String(i + 1).padStart(2, "0")}</span>${p.label}</a>`).join("")}</nav>
-        <div class="island" id="island">
-          <button class="island-pill" id="islandPill" aria-expanded="false" aria-controls="islandPanel">
-            <span class="island-time"><b id="islandClock">--:--</b><small id="islandDate"></small></span>
-            <span class="island-sep" aria-hidden="true"></span>
-            <span class="island-status"><i class="dot" id="islandDot"></i><span id="islandTicker"></span></span>
-          </button>
-          <div class="island-panel" id="islandPanel" hidden></div>
-        </div>
-        <div class="top-tools">
-          <button class="top-btn" id="btnPalette" title="Command palette (Ctrl K)" aria-label="Open command palette">${icon("command")}</button>
-          <button class="top-btn" id="btnTerminal" title="Terminal ( \` )" aria-label="Open terminal">${icon("terminal")}</button>
-          <button class="top-btn" id="btnTheme" title="Theme studio" aria-label="Open theme studio">${icon("palette")}</button>
-        </div>
+        <a class="brand" href="index.html">${esc(D.name)}</a>
+        <nav class="topnav" aria-label="Pages">${PAGES.filter((p) => p.id !== "index").map((p) => `<a class="topnav-link${p.id === PAGE ? " is-active" : ""}" href="${href(p.id)}"${p.id === PAGE ? ' aria-current="page"' : ""}>${p.label.toLowerCase()}</a>`).join("")}</nav>
       </div>
     </header>`);
   document.body.insertAdjacentHTML("beforeend", `
@@ -207,118 +192,57 @@
 
   /* ---------------------------------------------------------------- island */
   const tz = D.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
-  function presence() {
-    const h = hourIn(tz);
-    if (h < 7) return { idle: true, text: "Probably asleep right now" };
-    if (h < 8) return { idle: true, text: "Just woke up" };
-    if (h >= 23) return { idle: true, text: "Probably asleep soon" };
-    return { idle: !D.availability?.open, text: D.availability?.text || "Online" };
-  }
-  const tickerItems = () => [presence().text, D.now?.building && `Building: ${D.now.building}`, D.now?.learning && `Learning: ${D.now.learning}`].filter(Boolean);
-  let tickI = 1;
-  $("#islandTicker").textContent = tickerItems()[0];
-  setInterval(() => {
-    const items = tickerItems(), el = $("#islandTicker");
-    el.style.opacity = 0;
-    setTimeout(() => { el.textContent = items[tickI++ % items.length]; el.style.opacity = 1; }, 250);
-  }, 4500);
   const NOW_ROWS = [["building", "Building", "hammer"], ["learning", "Learning", "flask"], ["reading", "Reading", "book"], ["listening", "Listening", "music"]];
-  $("#islandPanel").innerHTML =
-    NOW_ROWS.filter(([k]) => D.now?.[k]).map(([k, l, ic]) => `<div class="now-row">${ico(ic)}<div><small>${l}</small><span>${esc(D.now[k])}</span></div></div>`).join("") +
-    `<div class="now-row">${ico("pin")}<div><small>Based in</small><span>${esc(D.location)}</span></div></div>`;
-  const pill = $("#islandPill"), panel = $("#islandPanel");
-  pill.addEventListener("click", () => { panel.hidden = !panel.hidden; pill.setAttribute("aria-expanded", String(!panel.hidden)); });
-  document.addEventListener("click", (e) => { if (!e.target.closest("#island")) { panel.hidden = true; pill.setAttribute("aria-expanded", "false"); } });
-  function tickClock() {
-    $("#islandClock").textContent = fmtTime(tz);
-    $("#islandDate").textContent = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: tz }).format(new Date());
-    const p = presence();
-    $("#islandDot").classList.toggle("idle", p.idle);
-    $(".presence .dot")?.classList.toggle("idle", p.idle);
-    $(".avatar .badge")?.classList.toggle("idle", p.idle);
-    const pt = $("#presenceText"); if (pt) pt.textContent = p.text;
-    $$(".clock b[data-tz]").forEach((b) => (b.textContent = fmtTime(b.dataset.tz)));
+  function showStatus() {
+    $(".presence .dot")?.classList.toggle("idle", !D.availability?.open);
+    const pt = $("#presenceText"); if (pt) pt.textContent = D.availability?.text || "";
   }
 
   /* ------------------------------------------------------------------ HOME */
-  if ($("#profile")) {
-    const sheetNo = PAGES.findIndex((p) => p.id === PAGE) + 1;
-    $("#profile").innerHTML = `
-      <div class="tb-row tb-head"><span class="tb-k">Drawing</span><span class="tb-v mono">JL-${String(sheetNo).padStart(3, "0")} · Portfolio</span>
-        <span class="leds"><i class="led run on" title="RUN"></i><small>RUN</small><i class="led err" title="ERROR"></i><small>ERR</small><i class="led net on" title="NETWORK"></i><small>NET</small></span></div>
-      <div class="tb-row tb-name"><span class="tb-k">Drawn by</span><h1>${esc(D.name)}</h1><span class="tb-v mono">@${esc(D.handle)}</span></div>
-      <div class="tb-row"><span class="tb-k">Description</span><p class="role-line"><b id="roleText">${esc(D.roles?.[0] || "")}</b><span class="caret" aria-hidden="true"></span></p></div>
-      <div class="tb-grid">
-        <div class="tb-cell"><span class="tb-k">School</span><span class="tb-v">${esc(D.education?.school || "")}</span></div>
-        <div class="tb-cell"><span class="tb-k">Stage</span><span class="tb-v">${esc(D.education?.stage || "")}</span></div>
-        <div class="tb-cell"><span class="tb-k">Languages</span><span class="tb-v">${(D.languages || []).map(esc).join(" / ")}</span></div>
-        <div class="tb-cell"><span class="tb-k">Sheet</span><span class="tb-v mono">${sheetNo} of ${PAGES.length}</span></div>
-      </div>
-      <div class="presence">
-        <div class="tb-row presence-top"><span class="tb-k">Status</span><span class="tb-v"><i class="dot" aria-hidden="true"></i><span id="presenceText"></span></span></div>
-        <div class="tb-grid clocks">${(D.clocks || []).map((c) => `<div class="tb-cell clock"><span class="tb-k">${esc(c.city)}</span><b data-tz="${esc(c.tz)}"></b></div>`).join("")}</div>
-      </div>`;
+  if ($("#heroCopy")) {
     $("#heroCopy").innerHTML = `
-      <p class="eyebrow">${D.education ? `${esc(D.education.stage)} · ${esc(D.education.school)}` : `About me · ${esc(D.location)}`}</p>
-      <p class="hero-title" role="heading" aria-level="2">${emph(D.headline)}</p>
-      <p class="hero-bio">${esc(D.bio)}</p>
-      <div class="cta-row">
-        <a class="btn primary" href="projects.html">${ico("grid")}Projects</a>
-        <a class="btn ghost" href="control.html">${ico("factory")}Try the live PLC demo</a>
-      </div>
-      <div class="facts">${(D.facts || []).map((f) => `<div class="fact"><b data-count="${f.value}" data-suffix="${esc(f.suffix || "")}" data-plain="${f.plain ? 1 : 0}">${f.value}${esc(f.suffix || "")}</b><span>${esc(f.label)}</span></div>`).join("")}</div>
-      <p class="hint">Tip: press <kbd>Ctrl</kbd><kbd>K</kbd> for the command palette, or <kbd>\`</kbd> to open a terminal.</p>`;
-
-    new IntersectionObserver((es, obs) => es.forEach((e) => {
-      if (!e.isIntersecting || calm()) return; obs.disconnect();
-      $$(".fact b").forEach((b) => {
-        const end = +b.dataset.count, start = b.dataset.plain === "1" ? end - 12 : 0, suf = b.dataset.suffix, t0 = performance.now();
-        const f = (t) => { const k = Math.min(1, (t - t0) / 1400), v = Math.round(start + (end - start) * (1 - Math.pow(1 - k, 3))); b.textContent = v + suf; if (k < 1) requestAnimationFrame(f); };
-        requestAnimationFrame(f);
-      });
-    }), { threshold: 0.5 }).observe($(".facts"));
-
-    (function typewriter() {
-      const roles = D.roles || []; if (roles.length < 2) return;
-      const el = $("#roleText"); let i = 0, ch = roles[0].length, del = true;
-      function step() {
-        const word = roles[i];
-        if (calm()) { i = (i + 1) % roles.length; el.textContent = roles[i]; return setTimeout(step, 2600); }
-        if (del) { ch--; if (ch <= 0) { del = false; i = (i + 1) % roles.length; } }
-        else { ch++; if (ch >= roles[i].length) { del = true; el.textContent = roles[i]; return setTimeout(step, 2200); } }
-        el.textContent = (del ? word : roles[i]).slice(0, Math.max(ch, 0));
-        setTimeout(step, del ? 35 : 70);
-      }
-      setTimeout(step, 2200);
-    })();
+      <p class="note">(* ${esc(D.education?.school || "")}, ${esc(D.education?.stage || "")} *)</p>
+      <h1 class="hero-name">${esc(D.name)}</h1>
+      <p class="hero-lede">${esc(D.bio)}</p>
+      <p class="hero-links"><a href="projects.html">Projects</a><a href="journey.html">Journey</a><a href="https://github.com/${esc(D.github)}" target="_blank" rel="noopener">GitHub</a><a href="mailto:${esc(D.email)}">Email</a></p>`;
   }
-  tickClock(); setInterval(tickClock, 1000);
+  if ($("#heroCode")) {
+    const CHECKNUM = `FUNCTION checkNum
+  FOR checkCol := 1 TO 9 DO
+    IF board[row, checkCol] = num THEN
+      checkNum := FALSE;
+      RETURN;
+    END_IF;
+  END_FOR;
+  (* ...same for the column and the 3x3 box... *)
+  checkNum := TRUE;
+END_FUNCTION`;
+    $("#heroCode").innerHTML = `<pre>${CHECKNUM.split("\n").map((l, n) => `<span class="ln">${String(n + 1).padStart(2, " ")}</span>${esc(l)}`).join("\n")}</pre>
+      <p class="code-cap">checkNum.st, from the PLC Sudoku solver</p>`;
+  }
+  showStatus();
 
-  // Home: page directory (bento)
+  // Home: index of selected projects
   if ($("#explore")) {
-    const S = window.GITHUB_SNAPSHOT;
-    const feat = (D.projects || []).slice(0, 3).map((p) => `<li>${esc(p.title)}</li>`).join("");
-    const card = (id, cls, inner) => `<a class="bento-card spot reveal ${cls}" href="${href(id)}">${inner}<span class="bento-go">${icon("arrow")}</span></a>`;
-    $("#explore").innerHTML = [
-      card("control", "b-control", `<p class="eyebrow">Live demo</p><h3>Control room</h3><p>Run a colour-sorting conveyor from an HMI and watch the Structured Text and ladder logic change live.</p>
-        <div class="mini-belt" aria-hidden="true"><i class="r"></i><i class="g"></i><i class="b"></i><i class="r"></i><i class="b"></i></div>`),
-      card("projects", "b-projects", `<p class="eyebrow">${(D.projects || []).length} projects · ${(D.projects || []).filter((p) => p.demo).length} playable</p><h3>Projects</h3><ul class="mini-list">${feat}</ul>`),
-      card("journey", "b-journey", `<p class="eyebrow">Since 2023</p><h3>Journey</h3><p>School, the CanSat 2027 team, and work experience at GIAutomation in Korea.</p>`),
-      card("github", "b-github", `<p class="eyebrow">Open source</p><h3>GitHub</h3><p>${S ? `${S.user.repos} public repos, from a PLC Sudoku solver to a space simulator.` : "Repositories and contributions."}</p>`),
-      card("contact", "b-contact", `<p class="eyebrow">Say hello</p><h3>Contact</h3><p>${esc(D.availability?.text || "")}</p>`)
-    ].join("");
+    const list = (D.projects || []).filter((p) => p.featured);
+    $("#explore").innerHTML = `<ol class="index">${list.map((p, n) => `<li><a href="projects.html#project-${slug(p.title)}">
+        <span class="ix-no">${String(n + 1).padStart(2, "0")}</span>
+        <span class="ix-t">${esc(p.title)}</span>
+        <span class="ix-d">${esc(p.summary)}</span>
+        <span class="ix-y">${esc(p.year)}</span></a></li>`).join("")}</ol>
+      <p class="more"><a href="projects.html">All projects</a>, including ${(D.projects || []).filter((p) => !p.featured).map((p) => esc(p.title)).join(" and ")}.</p>`;
   }
 
   /* ---------------------------------------------------------------- skills */
   const skillName = (s) => (typeof s === "string" ? s : s.name);
   if ($("#skillGrid")) $("#skillGrid").innerHTML = (D.skills || []).map((g) => `
     <article class="skill-card spot reveal">
-      <h3>${ico(g.icon || "code")}${esc(g.group)}</h3>
+      <h3>${esc(g.group)}</h3>
       <ul class="skill-list">${g.items.map((s) => `<li>${esc(skillName(s))}</li>`).join("")}</ul>
     </article>`).join("");
 
   if ($("#nowGrid")) $("#nowGrid").innerHTML = NOW_ROWS.filter(([k]) => D.now?.[k]).map(([k, l, ic]) =>
-    `<article class="now-card spot reveal">${ico(ic)}<small>${l}</small><p>${esc(D.now[k])}</p></article>`).join("") +
+    `<article class="now-card reveal"><small>${l}</small><p>${esc(D.now[k])}</p></article>`).join("") +
     (D.setup?.length ? `<article class="setup reveal"><h3>My setup</h3><dl>${D.setup.map((s) => `<div><dt>${esc(s.label)}</dt><dd>${esc(s.value)}</dd></div>`).join("")}</dl></article>` : "");
 
   /* -------------------------------------------------------- circuit backdrop */
@@ -382,9 +306,7 @@
     return { refresh() { readCol(); draw(); kick(); }, set(v) { on = v; cv.hidden = !v; kick(); } };
   })();
 
-  /* ---------------------------------------------------------- control room */
-  const factory = $("#factory") && window.PF_Factory ? window.PF_Factory.mount($("#factory"), { icon, toast }) : null;
-  if (factory && location.hash === "#start") factory.press("start");
+  const factory = null; // the control room page was removed
 
   /* -------------------------------------------------------------- projects */
   const CAT_ICONS = { electronics: "cpu", automation: "factory", software: "code", web: "globe", design: "palette" };
@@ -717,7 +639,7 @@
   $("#themeReset").addEventListener("click", () => { T = { ...DEFAULT }; applyTheme(); toast("Theme reset"); });
   const studio = $("#studio");
   const toggleStudio = (open = studio.hidden) => { studio.hidden = !open; };
-  $("#btnTheme").addEventListener("click", () => toggleStudio());
+  $("#btnTheme")?.addEventListener("click", () => toggleStudio());
   $("#studioClose").addEventListener("click", () => toggleStudio(false));
   const isDark = () => T.mode === "dark" || (T.mode === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", repaint);
@@ -729,11 +651,6 @@
   const projectRun = (p) => () => (PAGE === "projects" ? openProject(p.i) : goPage("projects", "#project-" + slug(p.title)));
   const COMMANDS = () => [
     ...PAGES.map((p) => ({ g: "Pages", label: p.label, hint: p.id === PAGE ? "you are here" : "", ic: p.icon, run: () => goPage(p.id) })),
-    ...(factory ? [
-      { g: "Control room", label: "PLC: Start the line", ic: "play", run: () => factory.press("start") },
-      { g: "Control room", label: "PLC: Stop the line", ic: "square", run: () => factory.press("stop") },
-      { g: "Control room", label: "PLC: Emergency stop", ic: "bolt", run: () => factory.press("estop") }
-    ] : [{ g: "Control room", label: "Start the PLC demo", ic: "play", run: () => goPage("control", "#start") }]),
     ...projects.map((p) => ({ g: "Projects", label: p.title, hint: p.demo ? "demo" : p.category, ic: p.demo ? "gamepad" : "grid", run: projectRun(p) })),
     { g: "Theme", label: isDark() ? "Switch to light mode" : "Switch to dark mode", ic: isDark() ? "sun" : "moon", run: () => setMode(isDark() ? "light" : "dark") },
     { g: "Theme", label: "Open theme studio", ic: "palette", run: () => toggleStudio(true) },
@@ -774,7 +691,7 @@
   palList.addEventListener("click", (e) => { const li = e.target.closest("[data-i]"); if (li) runPal(+li.dataset.i); });
   palList.addEventListener("pointermove", (e) => { const li = e.target.closest("[data-i]"); if (li && +li.dataset.i !== palSel) { palSel = +li.dataset.i; $$("[data-i]", palList).forEach((x) => x.classList.toggle("is-sel", x === li)); } });
   pal.addEventListener("click", (e) => { if (e.target === pal) pal.close(); });
-  $("#btnPalette").addEventListener("click", openPal);
+  $("#btnPalette")?.addEventListener("click", openPal);
 
   /* -------------------------------------------------------------- terminal */
   const term = $("#terminal"), out = $("#termOut"), tin = $("#termInput");
@@ -790,7 +707,6 @@
   pages       list the pages       goto &lt;page&gt; open a page
   projects    list my projects     open &lt;n&gt;    open project n (with demo)
   school      education
-  plc &lt;cmd&gt;   start | stop | estop | reset | status   (Control room)
   github      repo stats           contact     how to reach me
   theme [x]   list or set a theme  mode &lt;m&gt;    light | dark | system
   neofetch    system info          clear / exit`,
@@ -808,13 +724,6 @@
     },
     open: (a) => { const n = parseInt(a, 10) - 1; const p = projects[n] ?? projects.find((x) => x.title.toLowerCase() === (a || "").toLowerCase()); if (!p) return `open: no project "${esc(a || "")}". Try "projects".`; closeThen(projectRun(p)); return `Opening ${esc(p.title)}…`; },
     school: () => D.education ? `<span class="acc">${esc(D.education.school)}</span> <span class="dim">${esc(D.education.stage)}</span>\n` + D.education.subjects.map((s) => `  ${esc(s.name.padEnd(24))} <span class="dim">${esc(s.board)}</span>`).join("\n") : "",
-    plc: (a) => {
-      if (!factory) return `The PLC lives in the Control room. Type <span class="acc">goto control</span>.`;
-      const k = (a || "status").toLowerCase();
-      if (k === "status") { const s = factory.state(); return `  State   <span class="acc">${s.state}</span>\n  Motor   ${s.motor ? '<span class="acc">ON</span>' : "OFF"}\n  E_Stop  ${s.estop ? '<span class="acc2">LATCHED</span>' : "released"}\n  Bins    A ${s.counts.a} · B ${s.counts.b} · C ${s.counts.c}`; }
-      if (!["start", "stop", "estop", "reset"].includes(k)) return "Usage: plc start | stop | estop | reset | status";
-      factory.press(k); return `${k.toUpperCase()} sent to the PLC.`;
-    },
     github: () => { if (!GH) return "GitHub data isn't loaded."; const s = stats(GH); return `  repos          ${GH.user.repos}\n  contributions  ${nf.format(s.total)}\n  languages      ${s.langs}\n  since          ${monthYear(GH.user.created)}\n  <a href="${esc(GH.user.url)}" target="_blank" rel="noopener">${esc(GH.user.url)}</a>`; },
     contact: () => `  email   <span class="acc">${esc(D.email)}</span>\n` + (D.socials || []).map((s) => `  ${esc(s.label.toLowerCase().padEnd(8))}<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a>`).join("\n"),
     theme: (a) => { if (!a) return PRESETS.map((p) => `  ${p.id === T.preset ? '<span class="acc">●</span>' : " "} ${p.id}`).join("\n") + `\n<span class="dim">Usage: theme ocean</span>`; return setPreset(a.toLowerCase()) ? `Theme set to ${esc(a)}.` : `theme: unknown theme "${esc(a)}"`; },
@@ -856,7 +765,7 @@
   });
   $("#termClose").addEventListener("click", () => term.close());
   term.addEventListener("click", (e) => { if (e.target === term) term.close(); else if (!getSelection().toString()) tin.focus(); });
-  $("#btnTerminal").addEventListener("click", openTerm);
+  $("#btnTerminal")?.addEventListener("click", openTerm);
 
   /* ------------------------------------------------------------- shortcuts */
   document.addEventListener("keydown", (e) => {

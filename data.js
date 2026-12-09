@@ -91,7 +91,7 @@ window.PORTFOLIO = {
   ],
 
   // ---- Projects ---------------------------------------------------------------
-  // demo: sudoku | factory | orbits | traffic  (playable demo in the popup)
+  // demo: sudoku | orbits | traffic  (playable demo in the popup)
   // featured: true  -> main grid (in this order). Everything else -> "Other projects".
   // Optional write-up shown in the popup: problem, approach, hardest, next.
   // draft: true marks a write-up Claude drafted from the facts on this page.
@@ -140,7 +140,7 @@ window.PORTFOLIO = {
     },
     {
       title: "Conveyor Sorter",
-      year: 2026, category: "Automation", featured: true, demo: "factory",
+      year: 2026, category: "Automation", featured: true,
       summary: "A B&R Structured Text program that sorts parts by colour, with a browser simulator.",
       details: "A colour sensor identifies each part, and two pushers knock red and blue parts into their bins. The pushers sit further down the belt, so the program tracks every part by encoder count in a ring buffer and fires a pusher when the belt has carried its part into place. Speed changes and stops can't confuse it. The emergency stop latches until reset. The browser simulator runs a line-for-line port of the same logic, with unit tests.",
       highlights: ["Encoder-based part tracking with fixed-size ring buffers", "IDLE / RUNNING / FAULT state machine; E-STOP latches until Reset", "Same logic runs in the browser, covered by tests"],
