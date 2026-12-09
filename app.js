@@ -20,7 +20,6 @@
     home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     cpu: '<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
     factory: '<path d="M3 21V10l5 3V10l5 3V10l5 3V4h3v17z"/><path d="M7 17h2M12 17h2M17 17h1"/>',
-    hexapod: '<ellipse cx="12" cy="12" rx="3.5" ry="5.5"/><path d="M8.5 8 4.5 5M8.5 12h-5M8.5 16l-4 3M15.5 8l4-3M15.5 12h5M15.5 16l4 3"/>',
     grid: '<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',
     route: '<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H17a3.5 3.5 0 0 0 0-7H7a3.5 3.5 0 0 1 0-7h8.5"/>',
     chart: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',
@@ -75,7 +74,6 @@
     { id: "index", label: "Home", icon: "home", mob: true, blurb: "Who I am and what I do" },
     { id: "control", label: "Control room", icon: "factory", mob: true, blurb: "Run a PLC-controlled sorting line" },
     { id: "projects", label: "Projects", icon: "grid", mob: true, blurb: "Things I've built, with playable demos" },
-    { id: "epq", label: "EPQ", icon: "hexapod", mob: true, blurb: "Can a robot learn to walk more efficiently?" },
     { id: "journey", label: "Journey", icon: "route", mob: false, blurb: "School, work experience and milestones" },
     { id: "github", label: "GitHub", icon: "chart", mob: false, blurb: "Repositories and contributions" },
     { id: "contact", label: "Contact", icon: "mail", mob: true, blurb: "Get in touch" }
@@ -213,7 +211,7 @@
     if (h >= 23) return { idle: true, text: "Probably asleep soon" };
     return { idle: !D.availability?.open, text: D.availability?.text || "Online" };
   }
-  const tickerItems = () => [presence().text, D.epq && `EPQ: ${D.epq.stage}`, D.now?.building && `Building: ${D.now.building}`, D.now?.learning && `Learning: ${D.now.learning}`].filter(Boolean);
+  const tickerItems = () => [presence().text, D.now?.building && `Building: ${D.now.building}`, D.now?.learning && `Learning: ${D.now.learning}`].filter(Boolean);
   let tickI = 1;
   $("#islandTicker").textContent = tickerItems()[0];
   setInterval(() => {
@@ -223,7 +221,6 @@
   }, 4500);
   const NOW_ROWS = [["building", "Building", "hammer"], ["learning", "Learning", "flask"], ["reading", "Reading", "book"], ["listening", "Listening", "music"]];
   $("#islandPanel").innerHTML =
-    (D.epq ? `<a class="now-row" href="epq.html">${ico("hexapod")}<div><small>EPQ · ${esc(D.epq.stage)}</small><span>${esc(D.epq.title)}</span></div></a>` : "") +
     NOW_ROWS.filter(([k]) => D.now?.[k]).map(([k, l, ic]) => `<div class="now-row">${ico(ic)}<div><small>${l}</small><span>${esc(D.now[k])}</span></div></div>`).join("") +
     `<div class="now-row">${ico("pin")}<div><small>Based in</small><span>${esc(D.location)}</span></div></div>`;
   const pill = $("#islandPill"), panel = $("#islandPanel");
@@ -261,7 +258,6 @@
       <p class="hero-bio">${esc(D.bio)}</p>
       <div class="cta-row">
         <a class="btn primary" href="projects.html">${ico("grid")}Projects</a>
-        <a class="btn tonal" href="epq.html">${ico("hexapod")}See my EPQ</a>
         <a class="btn ghost" href="control.html">${ico("factory")}Try the live PLC demo</a>
       </div>
       <div class="facts">${(D.facts || []).map((f) => `<div class="fact"><b data-count="${f.value}" data-suffix="${esc(f.suffix || "")}" data-plain="${f.plain ? 1 : 0}">${f.value}${esc(f.suffix || "")}</b><span>${esc(f.label)}</span></div>`).join("")}</div>
@@ -300,8 +296,6 @@
     $("#explore").innerHTML = [
       card("control", "b-control", `<p class="eyebrow">Live demo</p><h3>Control room</h3><p>Run a colour-sorting conveyor from an HMI and watch the Structured Text and ladder logic change live.</p>
         <div class="mini-belt" aria-hidden="true"><i class="r"></i><i class="g"></i><i class="b"></i><i class="r"></i><i class="b"></i></div>`),
-      card("epq", "b-epq", `<p class="eyebrow">${esc(D.epq?.qualification || "EPQ")}</p><h3>Can a robot learn to walk more efficiently?</h3><p>${esc(D.epq?.oneLine || "")}</p>
-        <svg class="mini-hex" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="60" rx="15" ry="26"/>${[[-1, 40], [-1, 60], [-1, 80], [1, 40], [1, 60], [1, 80]].map(([s, y], i) => `<g class="leg ${i % 2 === 0 ? "a" : "b"}"><line x1="${60 + s * 14}" y1="${y}" x2="${60 + s * 44}" y2="${y + (y - 60) * 0.5}"/><circle cx="${60 + s * 44}" cy="${y + (y - 60) * 0.5}" r="4"/></g>`).join("")}</svg>`),
       card("projects", "b-projects", `<p class="eyebrow">${(D.projects || []).length} projects · ${(D.projects || []).filter((p) => p.demo).length} playable</p><h3>Projects</h3><ul class="mini-list">${feat}</ul>`),
       card("journey", "b-journey", `<p class="eyebrow">Since 2023</p><h3>Journey</h3><p>${esc(D.education?.school || "")} · work experience at ${esc(D.experience?.[0]?.company || "")}</p>`),
       card("github", "b-github", `<p class="eyebrow">Open source</p><h3>GitHub</h3><p>${S ? `${S.user.repos} public repos, from a PLC Sudoku solver to a space simulator.` : "Repositories and contributions."}</p>`),
@@ -454,7 +448,7 @@
     };
     if ($("#projLead")) {
       const nDemo = projects.filter((p) => p.demo).length;
-      $("#projLead").innerHTML = `Algorithms, tools, simulators and PLC programs. ${nDemo} of them have a playable demo: open a card to try it. My EPQ, a hexapod robot that learns to walk, has <a href="epq.html">its own page</a>.`;
+      $("#projLead").innerHTML = `Algorithms, tools, simulators and PLC programs. ${nDemo} of them have a playable demo: open a card to try it.`;
     }
     $("#projFilters").addEventListener("click", (e) => {
       const b = e.target.closest("[data-cat]"); if (!b) return;
@@ -678,9 +672,6 @@
     });
   }
 
-  /* ------------------------------------------------------------------- EPQ */
-  const epq = $("#epqRoot") && window.PF_EPQ ? window.PF_EPQ.mount($("#epqRoot"), { data: D, icon, ico, esc }) : null;
-
   /* ----------------------------------------------------------------- theme */
   const PRESETS = [
     { id: "aurora", name: "Aurora", h: 168, h2: 28, c: 13 }, { id: "ember", name: "Ember", h: 35, h2: 350, c: 15 },
@@ -690,7 +681,7 @@
   ];
   const DEFAULT = { preset: "aurora", h: 168, h2: 28, c: 13, mode: "system", calm: false, grain: true, circuit: true };
   let T = { ...DEFAULT, ...store.get("pf-theme", {}) };
-  const repaint = () => requestAnimationFrame(() => { circuit.refresh(); factory?.refreshTheme(); epq?.refreshTheme?.(); });
+  const repaint = () => requestAnimationFrame(() => { circuit.refresh(); factory?.refreshTheme(); });
   function applyTheme(save = true) {
     root.style.setProperty("--h", T.h); root.style.setProperty("--h2", T.h2); root.style.setProperty("--c", (T.c / 100).toFixed(3));
     if (T.mode === "system") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", T.mode);
@@ -791,7 +782,7 @@
   about       who I am             skills      what I work with
   pages       list the pages       goto &lt;page&gt; open a page
   projects    list my projects     open &lt;n&gt;    open project n (with demo)
-  epq         my EPQ in brief      school      education
+  school      education
   plc &lt;cmd&gt;   start | stop | estop | reset | status   (Control room)
   github      repo stats           contact     how to reach me
   theme [x]   list or set a theme  mode &lt;m&gt;    light | dark | system
@@ -809,7 +800,6 @@
       return `<span class="acc2">Featured</span>\n${feat.map(row).join("\n")}` + (rest.length ? `\n<span class="acc2">Other projects</span>\n${rest.map(row).join("\n")}` : "") + `\n<span class="dim">Type "open 1" to see details.</span>`;
     },
     open: (a) => { const n = parseInt(a, 10) - 1; const p = projects[n] ?? projects.find((x) => x.title.toLowerCase() === (a || "").toLowerCase()); if (!p) return `open: no project "${esc(a || "")}". Try "projects".`; closeThen(projectRun(p)); return `Opening ${esc(p.title)}…`; },
-    epq: () => D.epq ? `<span class="acc">${esc(D.epq.qualification)}</span>\n  Q: ${esc(D.epq.question)}\n  Stage: ${esc(D.epq.stage)} (${esc(D.epq.asOf)}) · hand-in ${esc(D.epq.handIn)}\n<span class="dim">Type "goto epq" for the full page.</span>` : "No EPQ yet.",
     school: () => D.education ? `<span class="acc">${esc(D.education.school)}</span> <span class="dim">${esc(D.education.stage)}</span>\n` + D.education.subjects.map((s) => `  ${esc(s.name.padEnd(24))} <span class="dim">${esc(s.board)}</span>`).join("\n") : "",
     plc: (a) => {
       if (!factory) return `The PLC lives in the Control room. Type <span class="acc">goto control</span>.`;
@@ -825,7 +815,7 @@
     neofetch: () => {
       const art = ["  ┌─────────┐ ", "  │ ▣ ▣ ▣ ▣ │ ", "  │ RUN ● ○ │ ", "  │ ▤▤▤▤▤▤▤ │ ", "  └─┬─┬─┬─┬─┘ ", "    ╵ ╵ ╵ ╵   ", "              "];
       const s = GH ? stats(GH) : null;
-      const info = [`<span class="acc">${esc(user)}</span>@<span class="acc">portfolio</span>`, "─".repeat(user.length + 10), `<span class="acc2">Name</span>: ${esc(D.name)}`, `<span class="acc2">School</span>: ${esc(D.education?.school || "")}`, `<span class="acc2">EPQ</span>: hexapod + reinforcement learning`, `<span class="acc2">PLCs</span>: B&R, Siemens S5, S7`, `<span class="acc2">Repos</span>: ${GH ? GH.user.repos : "?"}${s ? ` · ${s.langs} languages` : ""}`];
+      const info = [`<span class="acc">${esc(user)}</span>@<span class="acc">portfolio</span>`, "─".repeat(user.length + 10), `<span class="acc2">Name</span>: ${esc(D.name)}`, `<span class="acc2">School</span>: ${esc(D.education?.school || "")}`, `<span class="acc2">PLCs</span>: B&R, Siemens S5, S7`, `<span class="acc2">Repos</span>: ${GH ? GH.user.repos : "?"}${s ? ` · ${s.langs} languages` : ""}`];
       return info.map((l, i) => `<span class="acc">${art[i] || " ".repeat(14)}</span> ${l}`).join("\n");
     },
     date: () => new Date().toString(),
@@ -868,6 +858,6 @@
     if (e.key === "`") { e.preventDefault(); openTerm(); }
     else if (e.key === "/" && $("#projSearch")) { e.preventDefault(); $("#projSearch").focus(); }
     else if (e.key === "Escape" && !studio.hidden) toggleStudio(false);
-    else if (/^[1-7]$/.test(e.key) && e.altKey) { e.preventDefault(); goPage(PAGES[+e.key - 1].id); }
+    else if (/^[1-9]$/.test(e.key) && e.altKey && PAGES[+e.key - 1]) { e.preventDefault(); goPage(PAGES[+e.key - 1].id); }
   });
 })();

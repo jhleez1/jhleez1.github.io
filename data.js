@@ -184,80 +184,6 @@ window.PORTFOLIO = {
     }
   ],
 
-  // ---- EPQ (Extended Project Qualification) ----------------------------------
-  // Source: Jihan's Obsidian vault (Hexapod EPQ). Plans and facts only; add results when trials happen.
-  epq: {
-    qualification: "AQA Extended Project Qualification",
-    title: "Hexapod robot: learned walking vs the tripod gait",
-    question: "Can a reinforcement learning controller make a small hexapod robot walk more energy-efficiently than the standard tripod gait?",
-    oneLine: "Build a small 3D-printed six-legged robot and test whether a controller learned by reinforcement learning can make it walk using less energy per metre than the standard hand-designed tripod gait.",
-    format: "Research-based investigation written up as a report of about 5,000 words, plus a presentation. The robot is the apparatus for the experiment, not the product being assessed.",
-    stage: "Setup and prototype leg",
-    asOf: "November 2026",
-    handIn: "June 2027",
-    variables: [
-      { kind: "Independent", what: "The controller", detail: "The standard tripod gait (baseline) or a reinforcement learning policy: a small neural network." },
-      { kind: "Dependent", what: "Energy per metre", detail: "Electrical energy drawn by the servos, measured with a current/voltage sensor, divided by distance walked. Also expressed as cost of transport." },
-      { kind: "Controlled", what: "Everything else", detail: "Same robot, surface, supply voltage, distance and body mass, with repeated trials." }
-    ],
-    method: [
-      { step: "Research", text: "Legged locomotion and gaits, cost of transport, reinforcement learning (MDPs, policy gradients, PPO), sim-to-real transfer and domain randomisation, neuroevolution for the fallback." },
-      { step: "Simulation", text: "A MuJoCo model of the hexapod built from the real leg dimensions and weighed part masses, wrapped as a Gymnasium environment. Reward = forward progress minus an energy penalty, with penalties for falling or drifting. PPO trained with Stable-Baselines3 against a tripod-gait baseline." },
-      { step: "Real robot", text: "18 MG90S servos (6 legs × 3), driven by an ESP32 and two PCA9685 boards. Both controllers walk the same track, alternating A-B-A-B, while an INA219 logs the servo energy." },
-      { step: "Analysis", text: "Mean, standard deviation and 95% confidence interval; Welch's t-test (or Mann-Whitney U) with effect size; simulated vs real energy per metre to measure the sim-to-real gap." }
-    ],
-    gates: [
-      { id: "G0", name: "Setup done", date: "2026-11-20", test: "Parts checked, fit test fits a real servo, dual-credit reply recorded" },
-      { id: "G1", name: "Prototype leg works", date: "2026-11-30", test: "All 3 joints move within safe limits; INA219 readings stream to CSV" },
-      { id: "G2", name: "Simulation baseline", date: "2026-12-31", test: "MuJoCo model walks a tripod gait; simulated J/m computed" },
-      { id: "G3", name: "Real robot walks", date: "2027-01-31", test: "18-servo robot completes the track on tripod with no resets" },
-      { id: "G4", name: "RL checkpoint", date: "2027-02-28", test: "Sim: 2 m without falling in 8/10 randomised episodes. Real: completes the track in 3/5 attempts" },
-      { id: "G5", name: "Data collected", date: "2027-04-30", test: "Planned trials logged for both controllers; analysis done" },
-      { id: "G6", name: "Full draft", date: "2027-05-31", test: "About 5,000-word draft to supervisor" },
-      { id: "G7", name: "Hand-in", date: "2027-06-30", test: "Report, production log and presentation" }
-    ],
-    checkpoint: {
-      date: "28 February 2027",
-      pass: "Continue with PPO: real trials in March and April, PPO vs tripod.",
-      fail: "Switch to neuroevolution: evolve the same network with the same reward in March, then trials in April.",
-      neither: "Compare all the controllers in simulation, plus the real tripod data. The sim-to-real gap becomes a central finding."
-    },
-    questionHistory: [
-      { title: "Drone swarm", note: "Emergent behaviour with up to 7 small indoor drones. Too complex, and it risked overlapping with A-level content.", dropped: true },
-      { title: "Teacher feedback", note: "The early pitches had no clear question, measurement or interesting outcome." },
-      { title: "A small legged robot", note: "Inspired by the MIT Cheetah. A hexapod was chosen." },
-      { title: "How many disabled legs before it stops walking straight?", note: "No clear purpose.", dropped: true },
-      { title: "Leg proportions (tibia/femur ratio)", note: "Even after I'd designed five leg-ratio parts for it.", dropped: true },
-      { title: "Evolutionary algorithm vs tripod gait", note: "A neural-network approach was suggested as a much stronger idea." },
-      { title: "Reinforcement learning vs tripod gait", note: "Final question, with neuroevolution kept as the fallback.", current: true }
-    ],
-    hardware: [
-      { part: "18 × MG90S servos", role: "Metal-gear micro servos, about 2.2-2.5 kg·cm. 3 per leg: hip, thigh, knee." },
-      { part: "ESP32-WROOM-32", role: "Wi-Fi controller. Chosen over a Raspberry Pi: about 10 g vs 45 g, lower power, simpler real-time control." },
-      { part: "2 × PCA9685", role: "16-channel PWM servo drivers over I2C." },
-      { part: "INA219", role: "Current and voltage sensor in series with the servo supply: measures exactly the energy the experiment needs." },
-      { part: "2S LiPo + 6 V 5 A UBEC", role: "Battery power for the full robot, separate from the ESP32 to avoid resets." },
-      { part: "VL53L0X or light gates", role: "Automatic distance measurement, so no timing by hand." }
-    ],
-    leg: {
-      designedIn: "Python with signed-distance functions (numpy), meshed with marching cubes (scikit-image) into STL files",
-      version: "v4: each servo centred inside its joint, wrapped by a symmetric U-fork; paddle thigh with a cable channel; curved skeleton shin tapering from 22 mm to 14 mm",
-      history: ["v1: legs too thin, single-sided joints", "v2: shin beside the thigh instead of inside the fork", "v3: too thick and asymmetric", "v4: symmetric U-fork, servos centred in their joints"],
-      print: "Bambu Lab P2S, PLA, 0.2 mm layers, 3 walls, 15% gyroid infill. About 72 cm³ and 45-55 g per leg."
-    },
-    budget: "≈ £137-178",
-    hours: 188,
-    words: [["Abstract", 150], ["Introduction and aims", 400], ["Literature review", 1300], ["Method", 1000], ["Results", 700], ["Discussion and sim-to-real gap", 900], ["Evaluation and conclusion", 550]],
-    integrity: "I write the core code myself: the simulation environment, the reward, the training script and the robot control. Any AI use is recorded in the production log.",
-    sources: [
-      { group: "Legged locomotion", items: ["Raibert (1986) Legged Robots That Balance", "Wilson (1966) Insect Walking", "Siegwart et al. (2011) Introduction to Autonomous Mobile Robots", "Ijspeert (2008) Central pattern generators for locomotion control", "Seok et al. (2015) Energy-efficient legged locomotion and the MIT Cheetah", "Tucker (1975) The energetic cost of moving about"] },
-      { group: "Reinforcement learning", items: ["Sutton & Barto (2018) Reinforcement Learning: An Introduction", "Silver (2015) UCL Reinforcement Learning course", "Achiam (2018) Spinning Up in Deep RL", "Schulman et al. (2017) Proximal Policy Optimization Algorithms", "Kober et al. (2013) Reinforcement learning in robotics: a survey", "Goodfellow et al. (2016) Deep Learning"] },
-      { group: "Learning to walk & sim-to-real", items: ["Haarnoja et al. (2019) Learning to walk via deep RL", "Hwangbo et al. (2019) Learning agile and dynamic motor skills", "Rudin et al. (2022) Learning to walk in minutes", "Tan et al. (2018) Sim-to-real: agile locomotion for quadrupeds", "Tobin et al. (2017) Domain randomization", "Peng et al. (2018) Sim-to-real with dynamics randomization"] },
-      { group: "Fallback: neuroevolution", items: ["Salimans et al. (2017) Evolution strategies as a scalable alternative to RL", "Stanley & Miikkulainen (2002) NEAT", "Cully et al. (2015) Robots that can adapt like animals"] },
-      { group: "Tools & hardware", items: ["Todorov et al. (2012) MuJoCo", "Towers et al. (2024) Gymnasium", "Raffin et al. (2021) Stable-Baselines3", "Espressif ESP32 datasheet", "NXP PCA9685 datasheet", "Texas Instruments INA219 datasheet"] }
-    ]
-  },
-
   // ---- Experience (shown at the top of Journey) ------------------------------
   experience: [
     {
@@ -280,7 +206,6 @@ window.PORTFOLIO = {
   // ---- Journey / timeline (newest first) ------------------------------------
   // type: start | learn | github | work | project
   timeline: [
-    { date: "2026", type: "learn", title: "Started my EPQ: a hexapod that learns to walk", place: "AQA EPQ", text: "Reinforcement learning vs the tripod gait, measured in energy per metre." },
     { date: "2026", type: "work", title: "Programming consultant for the CanSat 2027 team", place: "Tonbridge School", text: "GPS programming, and a 3D-printed antenna handle for the base station." },
     { date: "2026", type: "project", title: "Built Lemma, an olympiad practice website", place: "Python · Django", text: "69 original problems for BIO, the Perse challenge, BMO and BPhO, with a sandboxed code judge." },
     { date: "2026", type: "project", title: "Space Sim and this portfolio", place: "JavaScript", text: "A solar system simulator with live orbits." },
