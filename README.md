@@ -13,7 +13,7 @@ A hand-built, multi-page portfolio. No frameworks, no build step: open `index.ht
 | GitHub: real repo and contribution stats | `github.html` |
 | Contact | `contact.html` |
 
-The side rail, status island, command palette, terminal and theme studio are added to every page by `app.js`, so each page file only holds its own content.
+The top bar (drawing index, clock and status), the sheet border, command palette, terminal and theme studio are added to every page by `app.js`, so each page file only holds its own content.
 
 ## Other files
 

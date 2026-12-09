@@ -1,4 +1,4 @@
-/* Portfolio app: builds the shared frame (rail, status island, palette, terminal,
+/* Portfolio app: builds the shared frame (top bar with the status pill, palette, terminal,
    theme studio) on every page, then renders whatever sections the page contains.
    Content comes from window.PORTFOLIO (data.js). No build step, no libraries. */
 (() => {
@@ -85,23 +85,26 @@
   document.body.insertAdjacentHTML("afterbegin", `
     <a class="skip" href="#main">Skip to content</a>
     <div class="progress" id="progress" aria-hidden="true"></div>
-    <nav class="rail" aria-label="Pages">
-      <a class="rail-logo" href="index.html" aria-label="Home">${esc((D.initials || D.name[0]).slice(0, 2))}</a>
-      <div class="rail-links">${PAGES.map((p) => `<a class="rail-link${p.mob ? "" : " desk-only"}${p.id === PAGE ? " is-active" : ""}" href="${href(p.id)}" data-tip="${p.label}" aria-label="${p.label}"${p.id === PAGE ? ' aria-current="page"' : ""}>${icon(p.icon)}</a>`).join("")}</div>
-      <div class="rail-tools">
-        <button class="rail-btn" id="btnPalette" data-tip="Command palette (Ctrl K)" aria-label="Open command palette">${icon("command")}</button>
-        <button class="rail-btn" id="btnTerminal" data-tip="Terminal ( \` )" aria-label="Open terminal">${icon("terminal")}</button>
-        <button class="rail-btn" id="btnTheme" data-tip="Theme studio" aria-label="Open theme studio">${icon("palette")}</button>
+    <div class="sheet" aria-hidden="true"><div class="zones top">${"12345678".split("").map((n) => `<i>${n}</i>`).join("")}</div><div class="zones left">${"ABCDEF".split("").map((n) => `<i>${n}</i>`).join("")}</div></div>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="index.html" aria-label="Home"><span class="brand-mark">${esc((D.initials || D.name[0]).slice(0, 2))}</span><span class="brand-name">${esc(D.name)}</span></a>
+        <nav class="topnav" aria-label="Pages">${PAGES.map((p, i) => `<a class="topnav-link${p.id === PAGE ? " is-active" : ""}" href="${href(p.id)}"${p.id === PAGE ? ' aria-current="page"' : ""}><span class="ix">${String(i + 1).padStart(2, "0")}</span>${p.label}</a>`).join("")}</nav>
+        <div class="island" id="island">
+          <button class="island-pill" id="islandPill" aria-expanded="false" aria-controls="islandPanel">
+            <span class="island-time"><b id="islandClock">--:--</b><small id="islandDate"></small></span>
+            <span class="island-sep" aria-hidden="true"></span>
+            <span class="island-status"><i class="dot" id="islandDot"></i><span id="islandTicker"></span></span>
+          </button>
+          <div class="island-panel" id="islandPanel" hidden></div>
+        </div>
+        <div class="top-tools">
+          <button class="top-btn" id="btnPalette" title="Command palette (Ctrl K)" aria-label="Open command palette">${icon("command")}</button>
+          <button class="top-btn" id="btnTerminal" title="Terminal ( \` )" aria-label="Open terminal">${icon("terminal")}</button>
+          <button class="top-btn" id="btnTheme" title="Theme studio" aria-label="Open theme studio">${icon("palette")}</button>
+        </div>
       </div>
-    </nav>
-    <div class="island" id="island">
-      <button class="island-pill" id="islandPill" aria-expanded="false" aria-controls="islandPanel">
-        <span class="island-time"><b id="islandClock">--:--</b><small id="islandDate"></small></span>
-        <span class="island-sep" aria-hidden="true"></span>
-        <span class="island-status"><i class="dot" id="islandDot"></i><span id="islandTicker"></span></span>
-      </button>
-      <div class="island-panel" id="islandPanel" hidden></div>
-    </div>`);
+    </header>`);
   document.body.insertAdjacentHTML("beforeend", `
     <dialog class="modal" id="projModal" aria-labelledby="pmTitle"><div class="modal-inner" id="projModalBody"></div></dialog>
     <dialog class="palette" id="palette" aria-label="Command palette">
@@ -239,18 +242,21 @@
 
   /* ------------------------------------------------------------------ HOME */
   if ($("#profile")) {
+    const sheetNo = PAGES.findIndex((p) => p.id === PAGE) + 1;
     $("#profile").innerHTML = `
-      <div class="module-bar">
-        <span class="mono">CPU · ${esc(D.initials)}-1500</span>
-        <span class="leds"><i class="led run on" title="RUN"></i><small>RUN</small><i class="led err" title="ERROR"></i><small>ERR</small><i class="led net on" title="NETWORK"></i><small>NET</small></span>
+      <div class="tb-row tb-head"><span class="tb-k">Drawing</span><span class="tb-v mono">JL-${String(sheetNo).padStart(3, "0")} · Portfolio</span>
+        <span class="leds"><i class="led run on" title="RUN"></i><small>RUN</small><i class="led err" title="ERROR"></i><small>ERR</small><i class="led net on" title="NETWORK"></i><small>NET</small></span></div>
+      <div class="tb-row tb-name"><span class="tb-k">Drawn by</span><h1>${esc(D.name)}</h1><span class="tb-v mono">@${esc(D.handle)}</span></div>
+      <div class="tb-row"><span class="tb-k">Description</span><p class="role-line"><b id="roleText">${esc(D.roles?.[0] || "")}</b><span class="caret" aria-hidden="true"></span></p></div>
+      <div class="tb-grid">
+        <div class="tb-cell"><span class="tb-k">School</span><span class="tb-v">${esc(D.education?.school || "")}</span></div>
+        <div class="tb-cell"><span class="tb-k">Stage</span><span class="tb-v">${esc(D.education?.stage || "")}</span></div>
+        <div class="tb-cell"><span class="tb-k">Languages</span><span class="tb-v">${(D.languages || []).map(esc).join(" / ")}</span></div>
+        <div class="tb-cell"><span class="tb-k">Sheet</span><span class="tb-v mono">${sheetNo} of ${PAGES.length}</span></div>
       </div>
-      <div class="avatar"><div class="avatar-inner">${D.avatar ? `<img src="${esc(D.avatar)}" alt="${esc(D.name)}">` : esc(D.initials || D.name[0])}</div><span class="badge" aria-hidden="true"></span></div>
-      <div><h1>${esc(D.name)}</h1><p class="handle">@${esc(D.handle)}</p></div>
-      <p class="role-line"><b id="roleText">${esc(D.roles?.[0] || "")}</b><span class="caret" aria-hidden="true"></span></p>
-      <div class="chips" style="justify-content:center">${(D.languages || []).map((l) => `<span class="chip">${esc(l)}</span>`).join("")}</div>
       <div class="presence">
-        <div class="presence-top"><i class="dot" aria-hidden="true"></i><span id="presenceText"></span></div>
-        ${(D.clocks || []).map((c) => `<div class="clock"><span>${ico("clock")}${esc(c.city)}</span><b data-tz="${esc(c.tz)}"></b></div>`).join("")}
+        <div class="tb-row presence-top"><span class="tb-k">Status</span><span class="tb-v"><i class="dot" aria-hidden="true"></i><span id="presenceText"></span></span></div>
+        <div class="tb-grid clocks">${(D.clocks || []).map((c) => `<div class="tb-cell clock"><span class="tb-k">${esc(c.city)}</span><b data-tz="${esc(c.tz)}"></b></div>`).join("")}</div>
       </div>`;
     $("#heroCopy").innerHTML = `
       <p class="eyebrow">${D.education ? `${esc(D.education.stage)} · ${esc(D.education.school)}` : `About me · ${esc(D.location)}`}</p>
@@ -297,7 +303,7 @@
       card("control", "b-control", `<p class="eyebrow">Live demo</p><h3>Control room</h3><p>Run a colour-sorting conveyor from an HMI and watch the Structured Text and ladder logic change live.</p>
         <div class="mini-belt" aria-hidden="true"><i class="r"></i><i class="g"></i><i class="b"></i><i class="r"></i><i class="b"></i></div>`),
       card("projects", "b-projects", `<p class="eyebrow">${(D.projects || []).length} projects · ${(D.projects || []).filter((p) => p.demo).length} playable</p><h3>Projects</h3><ul class="mini-list">${feat}</ul>`),
-      card("journey", "b-journey", `<p class="eyebrow">Since 2023</p><h3>Journey</h3><p>${esc(D.education?.school || "")} · work experience at ${esc(D.experience?.[0]?.company || "")}</p>`),
+      card("journey", "b-journey", `<p class="eyebrow">Since 2023</p><h3>Journey</h3><p>School, the CanSat 2027 team, and work experience at GIAutomation in Korea.</p>`),
       card("github", "b-github", `<p class="eyebrow">Open source</p><h3>GitHub</h3><p>${S ? `${S.user.repos} public repos, from a PLC Sudoku solver to a space simulator.` : "Repositories and contributions."}</p>`),
       card("contact", "b-contact", `<p class="eyebrow">Say hello</p><h3>Contact</h3><p>${esc(D.availability?.text || "")}</p>`)
     ].join("");
@@ -510,7 +516,7 @@
   if ($("#contactCopy")) {
     $("#contactCopy").innerHTML = `
       <p class="eyebrow">Contact</p>
-      <h1 class="contact-title">Let's build something together.</h1>
+      <h1 class="contact-title">Write to me.</h1>
       <p class="muted">${esc(D.availability?.text || "")}. The fastest way to reach me is email.</p>
       <div class="email-box"><span id="emailText">${esc(D.email)}</span><button class="icon-btn" id="copyEmail" aria-label="Copy email address">${icon("copy")}</button></div>
       <div class="socials">${(D.socials || []).map((s) => `<a class="chip" href="${esc(s.url)}" target="_blank" rel="noopener">${ico(s.icon || "globe")}${esc(s.label)}</a>`).join("")}</div>`;
@@ -674,13 +680,14 @@
 
   /* ----------------------------------------------------------------- theme */
   const PRESETS = [
+    { id: "mono", name: "Mono", h: 250, h2: 250, c: 0 },
     { id: "aurora", name: "Aurora", h: 168, h2: 28, c: 13 }, { id: "ember", name: "Ember", h: 35, h2: 350, c: 15 },
     { id: "ocean", name: "Ocean", h: 240, h2: 190, c: 13 }, { id: "orchid", name: "Orchid", h: 305, h2: 60, c: 14 },
     { id: "matrix", name: "Matrix", h: 145, h2: 100, c: 16 }, { id: "sakura", name: "Sakura", h: 350, h2: 280, c: 12 },
     { id: "solar", name: "Solar", h: 80, h2: 25, c: 14 }, { id: "graphite", name: "Graphite", h: 260, h2: 200, c: 2 }
   ];
-  const DEFAULT = { preset: "aurora", h: 168, h2: 28, c: 13, mode: "system", calm: false, grain: true, circuit: true };
-  let T = { ...DEFAULT, ...store.get("pf-theme", {}) };
+  const DEFAULT = { preset: "mono", h: 250, h2: 250, c: 0, mode: "dark", calm: false, grain: false, circuit: true };
+  let T = { ...DEFAULT, ...store.get("pf-theme-v2", {}) };
   const repaint = () => requestAnimationFrame(() => { circuit.refresh(); factory?.refreshTheme(); });
   function applyTheme(save = true) {
     root.style.setProperty("--h", T.h); root.style.setProperty("--h2", T.h2); root.style.setProperty("--c", (T.c / 100).toFixed(3));
@@ -692,7 +699,7 @@
     $$("#modeSeg .seg-btn").forEach((b) => b.classList.toggle("is-on", b.dataset.mode === T.mode));
     $$(".preset").forEach((b) => b.classList.toggle("is-on", b.dataset.id === T.preset));
     $("#optMotion").checked = !!T.calm; $("#optGrain").checked = !!T.grain; $("#optCircuit").checked = !!T.circuit;
-    if (save) store.set("pf-theme", T);
+    if (save) store.set("pf-theme-v2", T);
     circuit.set(!!T.circuit); repaint();
   }
   const hueBg = "linear-gradient(90deg," + Array.from({ length: 13 }, (_, i) => `oklch(0.75 0.14 ${i * 30})`).join(",") + ")";
